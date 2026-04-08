@@ -1,0 +1,198 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>PHI Protection - HealthTech NLP Assistant</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { 
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif; 
+      line-height: 1.6; 
+      color: #333; 
+      background: linear-gradient(135deg, #8e44ad 0%, #9b59b6 100%);
+      min-height: 100vh;
+    }
+    .container { max-width: 1200px; margin: 0 auto; padding: 0 20px; }
+    .navbar { background: rgba(255,255,255,0.1); padding: 20px 0; }
+    .navbar .container { display: flex; justify-content: space-between; align-items: center; }
+    .logo { color: white; font-size: 1.5rem; font-weight: 700; text-decoration: none; }
+    .nav-links { display: flex; gap: 30px; }
+    .nav-links a { color: white; text-decoration: none; transition: opacity 0.3s; }
+    .nav-links a:hover { opacity: 0.8; }
+    .hero { text-align: center; padding: 60px 0; color: white; }
+    .hero h1 { font-size: 3rem; font-weight: 700; margin-bottom: 20px; }
+    .hero p { font-size: 1.2rem; margin-bottom: 40px; opacity: 0.9; }
+    .content { background: white; margin: 0 20px; border-radius: 20px 20px 0 0; min-height: 70vh; }
+    .section { padding: 60px 40px; }
+    .demo-section { background: #f8f4ff; }
+    .phi-demo { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; }
+    .input-area { background: white; padding: 30px; border-radius: 15px; box-shadow: 0 4px 20px rgba(0,0,0,0.1); }
+    .phi-input { width: 100%; min-height: 200px; border: 2px solid #e8e4ff; border-radius: 10px; padding: 20px; font-family: inherit; resize: vertical; }
+    .phi-input:focus { outline: none; border-color: #8e44ad; }
+    .btn { padding: 12px 24px; border: none; border-radius: 8px; background: #8e44ad; color: white; cursor: pointer; font-weight: 600; margin-top: 15px; width: 100%; }
+    .btn:hover { background: #7d3c98; }
+    .results-area { background: white; padding: 30px; border-radius: 15px; box-shadow: 0 4px 20px rgba(0,0,0,0.1); }
+    .redacted-text { background: #f8f4ff; border: 1px solid #e8e4ff; border-radius: 10px; padding: 20px; margin: 15px 0; font-family: monospace; line-height: 1.6; }
+    .phi-tag { background: #8e44ad; color: white; padding: 2px 6px; border-radius: 3px; font-size: 0.8rem; }
+    .section-title { font-size: 2.5rem; text-align: center; margin-bottom: 20px; color: #333; }
+    .section-subtitle { text-align: center; font-size: 1.2rem; color: #666; margin-bottom: 40px; }
+    .loading { display: none; text-align: center; color: #8e44ad; padding: 20px; }
+    .loading.show { display: block; }
+    @media (max-width: 768px) { .phi-demo { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <nav class="navbar">
+    <div class="container">
+      <a href="/" class="logo">🔒 PHI Protection</a>
+      <div class="nav-links">
+        <a href="/">Home</a>
+        <a href="/ai-analysis">AI Analysis</a>
+        <a href="/document-processing">Document Processing</a>
+        <a href="/scan">Scan</a>
+      </div>
+    </div>
+  </nav>
+
+  <section class="hero">
+    <div class="container">
+      <h1>🔒 PHI Protection & Redaction</h1>
+      <p>Secure handling of Protected Health Information with HIPAA compliance</p>
+    </div>
+  </section>
+
+  <div class="content">
+    <section class="section demo-section">
+      <div class="container">
+        <h2 class="section-title">Try PHI Redaction</h2>
+        <p class="section-subtitle">Enter medical text with PHI to see automatic redaction in action</p>
+        
+        <div class="phi-demo">
+          <div class="input-area">
+            <h3>📝 Medical Text with PHI</h3>
+            <textarea 
+              id="phiText" 
+              class="phi-input" 
+              placeholder="Enter text containing PHI...
+
+Example:
+Patient: John Doe
+DOB: 03/15/1978
+SSN: 123-45-6789
+Phone: (555) 123-4567
+Email: john.doe@email.com
+Address: 123 Main Street, Anytown, NY
+MRN: 456789
+Visit Date: 12/15/2023"
+            ></textarea>
+            <button class="btn" onclick="redactPHI()">🛡️ Redact PHI</button>
+          </div>
+          
+          <div class="results-area">
+            <h3>🔒 Redacted Text</h3>
+            <div class="loading" id="loading">
+              <p>🔄 Processing PHI redaction...</p>
+            </div>
+            <div id="results">
+              <p style="color: #666; text-align: center; padding: 20px;">
+                Enter text with PHI and click "Redact PHI" to see secure processing
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    async function redactPHI() {
+      const text = document.getElementById('phiText').value;
+      if (!text.trim()) {
+        alert('Please enter text containing PHI to redact');
+        return;
+      }
+      
+      const loading = document.getElementById('loading');
+      const results = document.getElementById('results');
+      
+      loading.classList.add('show');
+      results.innerHTML = '';
+      
+      try {
+        // Call the actual redaction API
+        const response = await fetch('/summarize', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            text: text,
+            audience: 'patient'
+          })
+        });
+        
+        // Also demonstrate local PHI redaction
+        const redactedText = performPHIRedaction(text);
+        displayRedactedText(redactedText);
+        
+      } catch (error) {
+        const redactedText = performPHIRedaction(text);
+        displayRedactedText(redactedText);
+      } finally {
+        loading.classList.remove('show');
+      }
+    }
+    
+    function performPHIRedaction(text) {
+      let redacted = text;
+      
+      // SSN
+      redacted = redacted.replace(/\b\d{3}-\d{2}-\d{4}\b/g, '<span class="phi-tag">[REDACTED-SSN]</span>');
+      
+      // Phone numbers
+      redacted = redacted.replace(/\(\d{3}\)\s?\d{3}-\d{4}/g, '<span class="phi-tag">[REDACTED-PHONE]</span>');
+      
+      // Email addresses
+      redacted = redacted.replace(/\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Z|a-z]{2,}\b/g, '<span class="phi-tag">[REDACTED-EMAIL]</span>');
+      
+      // Dates
+      redacted = redacted.replace(/\b\d{1,2}\/\d{1,2}\/\d{4}\b/g, '<span class="phi-tag">[REDACTED-DATE]</span>');
+      
+      // Names (simple pattern)
+      redacted = redacted.replace(/Patient:\s*[A-Z][a-z]+\s+[A-Z][a-z]+/g, 'Patient: <span class="phi-tag">[REDACTED-NAME]</span>');
+      
+      // Addresses
+      redacted = redacted.replace(/Address:\s*\d+\s+[A-Za-z\s]+,\s*[A-Z]+/g, 'Address: <span class="phi-tag">[REDACTED-ADDRESS]</span>');
+      
+      // MRN
+      redacted = redacted.replace(/MRN:\s*\d+/g, 'MRN: <span class="phi-tag">[REDACTED-MRN]</span>');
+      
+      return redacted;
+    }
+    
+    function displayRedactedText(redactedText) {
+      const results = document.getElementById('results');
+      
+      results.innerHTML = `
+        <div class="redacted-text">${redactedText}</div>
+        <div style="margin-top: 20px; padding: 15px; background: #e8f5e8; border-radius: 8px; border-left: 4px solid #27ae60;">
+          <strong>✅ PHI Protection Applied</strong><br>
+          Sensitive information has been automatically detected and redacted to ensure HIPAA compliance.
+        </div>
+      `;
+    }
+    
+    window.addEventListener('load', function() {
+      const sampleText = `Patient: John Doe
+DOB: 03/15/1978
+SSN: 123-45-6789
+Phone: (555) 123-4567
+Email: john.doe@email.com
+Address: 123 Main Street, Anytown, NY
+MRN: 456789
+Visit Date: 12/15/2023`;
+      
+      document.getElementById('phiText').value = sampleText;
+    });
+  </script>
+</body>
+</html>

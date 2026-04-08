@@ -1,0 +1,11 @@
+fastapi==0.114.2
+uvicorn[standard]==0.30.6
+pydantic==2.9.2
+pydantic-settings==2.5.2
+python-multipart==0.0.9
+pdfminer.six==20231228
+PyPDF2==3.0.1
+pytesseract==0.3.13
+Pillow==10.4.0
+numpy==2.1.2
+

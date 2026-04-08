@@ -1,0 +1,334 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>AI-Powered Analysis - HealthTech NLP Assistant</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { 
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif; 
+      line-height: 1.6; 
+      color: #333; 
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+    }
+    .container { max-width: 1200px; margin: 0 auto; padding: 0 20px; }
+    .navbar { background: rgba(255,255,255,0.1); padding: 20px 0; }
+    .navbar .container { display: flex; justify-content: space-between; align-items: center; }
+    .logo { color: white; font-size: 1.5rem; font-weight: 700; text-decoration: none; }
+    .nav-links { display: flex; gap: 30px; }
+    .nav-links a { color: white; text-decoration: none; transition: opacity 0.3s; }
+    .nav-links a:hover { opacity: 0.8; }
+    .hero { text-align: center; padding: 60px 0; color: white; }
+    .hero h1 { font-size: 3rem; font-weight: 700; margin-bottom: 20px; }
+    .hero p { font-size: 1.2rem; margin-bottom: 40px; opacity: 0.9; }
+    .content { background: white; margin: 0 20px; border-radius: 20px 20px 0 0; min-height: 70vh; }
+    .section { padding: 60px 40px; }
+    .ai-demo { background: #f8f9ff; }
+    .demo-container { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; align-items: start; }
+    .demo-input { background: white; padding: 30px; border-radius: 15px; box-shadow: 0 4px 20px rgba(0,0,0,0.1); }
+    .demo-output { background: white; padding: 30px; border-radius: 15px; box-shadow: 0 4px 20px rgba(0,0,0,0.1); }
+    .input-area { width: 100%; min-height: 200px; border: 2px dashed #ddd; border-radius: 10px; padding: 20px; background: #fafafa; font-family: inherit; resize: vertical; }
+    .input-area:focus { outline: none; border-color: #667eea; background: white; }
+    .btn { 
+      padding: 12px 24px; 
+      border: none; 
+      border-radius: 8px; 
+      background: #667eea; 
+      color: white; 
+      cursor: pointer; 
+      font-weight: 600;
+      margin-top: 15px;
+      width: 100%;
+      transition: all 0.3s ease;
+    }
+    .btn:hover { background: #5a67d8; transform: translateY(-1px); }
+    .btn:disabled { background: #cbd5e0; cursor: not-allowed; transform: none; }
+    .output-section { margin-top: 20px; }
+    .output-section h4 { color: #4a5568; margin-bottom: 10px; font-size: 0.9rem; text-transform: uppercase; letter-spacing: 1px; }
+    .output-content { background: #f7fafc; padding: 15px; border-radius: 8px; border-left: 4px solid #667eea; }
+    .features-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 30px; margin-top: 40px; }
+    .feature-item { background: #f8f9ff; padding: 30px; border-radius: 15px; }
+    .feature-item h3 { color: #667eea; margin-bottom: 15px; }
+    .feature-item ul { list-style: none; }
+    .feature-item li { padding: 8px 0; padding-left: 25px; position: relative; }
+    .feature-item li:before { content: "✓"; position: absolute; left: 0; color: #48bb78; font-weight: bold; }
+    .section-title { font-size: 2.5rem; text-align: center; margin-bottom: 20px; color: #333; }
+    .section-subtitle { text-align: center; font-size: 1.2rem; color: #666; margin-bottom: 40px; }
+    .loading { display: none; text-align: center; color: #667eea; }
+    .loading.show { display: block; }
+    @media (max-width: 768px) {
+      .demo-container { grid-template-columns: 1fr; }
+      .nav-links { display: none; }
+      .hero h1 { font-size: 2rem; }
+      .section { padding: 40px 20px; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Navigation -->
+  <nav class="navbar">
+    <div class="container">
+      <a href="/" class="logo">🤖 AI Analysis</a>
+      <div class="nav-links">
+        <a href="/">Home</a>
+        <a href="/scan">Scan Document</a>
+        <a href="/docs">API Docs</a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Hero Section -->
+  <section class="hero">
+    <div class="container">
+      <h1>🧠 AI-Powered Medical Analysis</h1>
+      <p>Experience intelligent document processing with advanced natural language understanding</p>
+    </div>
+  </section>
+
+  <!-- Main Content -->
+  <div class="content">
+    <!-- Interactive Demo Section -->
+    <section class="section ai-demo">
+      <div class="container">
+        <h2 class="section-title">Try AI Analysis Live</h2>
+        <p class="section-subtitle">Paste medical text below and see our AI in action</p>
+        
+        <div class="demo-container">
+          <div class="demo-input">
+            <h3>📄 Input Medical Text</h3>
+            <textarea 
+              id="medicalText" 
+              class="input-area" 
+              placeholder="Paste your medical text here... 
+
+Example:
+Patient John Doe, age 45, presents with chest pain. 
+Prescribed Lisinopril 10mg daily for hypertension. 
+Lab results show elevated cholesterol at 240 mg/dL. 
+Follow-up appointment scheduled for 2 weeks.
+ECG shows normal sinus rhythm.
+Blood pressure: 150/90 mmHg."
+            ></textarea>
+            <button class="btn" onclick="analyzeText()">🔬 Analyze with AI</button>
+          </div>
+          
+          <div class="demo-output">
+            <h3>🎯 AI Analysis Results</h3>
+            <div class="loading" id="loading">
+              <p>🤖 AI is analyzing your text...</p>
+            </div>
+            
+            <div id="results" style="display: none;">
+              <div class="output-section">
+                <h4>📋 Patient Summary</h4>
+                <div class="output-content" id="summary">
+                  Click "Analyze with AI" to see intelligent summary
+                </div>
+              </div>
+              
+              <div class="output-section">
+                <h4>💊 Medications Detected</h4>
+                <div class="output-content" id="medications">
+                  Medications will appear here
+                </div>
+              </div>
+              
+              <div class="output-section">
+                <h4>📊 Key Findings</h4>
+                <div class="output-content" id="findings">
+                  Lab results and vital signs will be extracted
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- AI Features Section -->
+    <section class="section">
+      <div class="container">
+        <h2 class="section-title">Advanced AI Capabilities</h2>
+        <p class="section-subtitle">Our AI understands medical context and terminology</p>
+        
+        <div class="features-list">
+          <div class="feature-item">
+            <h3>🧠 Natural Language Processing</h3>
+            <ul>
+              <li>Medical terminology recognition</li>
+              <li>Context-aware text analysis</li>
+              <li>Symptom and diagnosis extraction</li>
+              <li>Clinical note summarization</li>
+            </ul>
+          </div>
+          
+          <div class="feature-item">
+            <h3>💊 Medication Intelligence</h3>
+            <ul>
+              <li>Drug name standardization</li>
+              <li>Dosage and frequency extraction</li>
+              <li>Drug interaction checking</li>
+              <li>Treatment timeline mapping</li>
+            </ul>
+          </div>
+          
+          <div class="feature-item">
+            <h3>📊 Data Structuring</h3>
+            <ul>
+              <li>Lab result parsing</li>
+              <li>Vital sign extraction</li>
+              <li>Date and time normalization</li>
+              <li>Structured data output</li>
+            </ul>
+          </div>
+          
+          <div class="feature-item">
+            <h3>👥 Multi-Audience Summaries</h3>
+            <ul>
+              <li>Patient-friendly explanations</li>
+              <li>Clinical professional summaries</li>
+              <li>Adjustable complexity levels</li>
+              <li>Key insight highlighting</li>
+            </ul>
+          </div>
+          
+          <div class="feature-item">
+            <h3>🔍 Document Classification</h3>
+            <ul>
+              <li>Automatic document type detection</li>
+              <li>Lab report processing</li>
+              <li>Imaging report analysis</li>
+              <li>Prescription parsing</li>
+            </ul>
+          </div>
+          
+          <div class="feature-item">
+            <h3>⚡ Real-time Processing</h3>
+            <ul>
+              <li>Instant text analysis</li>
+              <li>Batch document processing</li>
+              <li>API integration ready</li>
+              <li>Scalable performance</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    async function analyzeText() {
+      const text = document.getElementById('medicalText').value;
+      if (!text.trim()) {
+        alert('Please enter some medical text to analyze');
+        return;
+      }
+      
+      const loading = document.getElementById('loading');
+      const results = document.getElementById('results');
+      const button = document.querySelector('.btn');
+      
+      // Show loading state
+      loading.classList.add('show');
+      results.style.display = 'none';
+      button.disabled = true;
+      button.textContent = '🔬 Analyzing...';
+      
+      try {
+        // Call the summarize API
+        const response = await fetch('/summarize', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({
+            text: text,
+            audience: 'patient',
+            max_sentences: 6
+          })
+        });
+        
+        if (!response.ok) {
+          throw new Error('Analysis failed');
+        }
+        
+        const data = await response.json();
+        
+        // Update summary
+        document.getElementById('summary').textContent = data.summary || 'No summary generated';
+        
+        // Simulate medication extraction (you can enhance this with actual API calls)
+        const medications = extractMedications(text);
+        document.getElementById('medications').innerHTML = medications.length > 0 
+          ? medications.map(med => `<div>• ${med}</div>`).join('') 
+          : 'No medications detected';
+        
+        // Simulate findings extraction
+        const findings = extractFindings(text);
+        document.getElementById('findings').innerHTML = findings.length > 0 
+          ? findings.map(finding => `<div>• ${finding}</div>`).join('') 
+          : 'No key findings detected';
+        
+        // Show results
+        loading.classList.remove('show');
+        results.style.display = 'block';
+        
+      } catch (error) {
+        console.error('Error:', error);
+        alert('Error analyzing text. Please try again.');
+        loading.classList.remove('show');
+      } finally {
+        button.disabled = false;
+        button.textContent = '🔬 Analyze with AI';
+      }
+    }
+    
+    function extractMedications(text) {
+      const medications = [];
+      const medRegex = /(?:prescribed|taking|on)\s+([A-Z][a-z]+(?:\s+\d+\s*mg)?(?:\s+daily|twice daily|bid|tid)?)/gi;
+      let match;
+      while ((match = medRegex.exec(text)) !== null) {
+        medications.push(match[1]);
+      }
+      return [...new Set(medications)]; // Remove duplicates
+    }
+    
+    function extractFindings(text) {
+      const findings = [];
+      
+      // Blood pressure
+      const bpRegex = /blood pressure[:\s]+(\d+\/\d+\s*mmHg?)/gi;
+      let bpMatch = bpRegex.exec(text);
+      if (bpMatch) findings.push(`Blood Pressure: ${bpMatch[1]}`);
+      
+      // Lab values
+      const labRegex = /(cholesterol|glucose|hemoglobin)[:\s]+(\d+\s*mg\/dL?)/gi;
+      let labMatch;
+      while ((labMatch = labRegex.exec(text)) !== null) {
+        findings.push(`${labMatch[1]}: ${labMatch[2]}`);
+      }
+      
+      // Age
+      const ageRegex = /age\s+(\d+)/gi;
+      let ageMatch = ageRegex.exec(text);
+      if (ageMatch) findings.push(`Patient Age: ${ageMatch[1]} years`);
+      
+      return findings;
+    }
+    
+    // Add some sample text on page load
+    window.addEventListener('load', function() {
+      const sampleText = `Patient John Doe, age 45, presents with chest pain. 
+Prescribed Lisinopril 10mg daily for hypertension. 
+Lab results show elevated cholesterol at 240 mg/dL. 
+Follow-up appointment scheduled for 2 weeks.
+ECG shows normal sinus rhythm.
+Blood pressure: 150/90 mmHg.`;
+      
+      document.getElementById('medicalText').value = sampleText;
+    });
+  </script>
+</body>
+</html>

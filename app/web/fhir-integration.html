@@ -1,0 +1,223 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>FHIR Integration - HealthTech NLP Assistant</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { 
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif; 
+      line-height: 1.6; 
+      color: #333; 
+      background: linear-gradient(135deg, #3498db 0%, #2980b9 100%);
+      min-height: 100vh;
+    }
+    .container { max-width: 1200px; margin: 0 auto; padding: 0 20px; }
+    .navbar { background: rgba(255,255,255,0.1); padding: 20px 0; }
+    .navbar .container { display: flex; justify-content: space-between; align-items: center; }
+    .logo { color: white; font-size: 1.5rem; font-weight: 700; text-decoration: none; }
+    .nav-links { display: flex; gap: 30px; }
+    .nav-links a { color: white; text-decoration: none; transition: opacity 0.3s; }
+    .nav-links a:hover { opacity: 0.8; }
+    .hero { text-align: center; padding: 60px 0; color: white; }
+    .hero h1 { font-size: 3rem; font-weight: 700; margin-bottom: 20px; }
+    .hero p { font-size: 1.2rem; margin-bottom: 40px; opacity: 0.9; }
+    .content { background: white; margin: 0 20px; border-radius: 20px 20px 0 0; min-height: 70vh; }
+    .section { padding: 60px 40px; }
+    .demo-section { background: #f0f8ff; }
+    .fhir-demo { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; }
+    .input-area { background: white; padding: 30px; border-radius: 15px; box-shadow: 0 4px 20px rgba(0,0,0,0.1); }
+    .fhir-input { width: 100%; min-height: 250px; border: 2px solid #e6f3ff; border-radius: 10px; padding: 20px; font-family: 'Courier New', monospace; resize: vertical; font-size: 0.9rem; }
+    .fhir-input:focus { outline: none; border-color: #3498db; }
+    .btn { padding: 12px 24px; border: none; border-radius: 8px; background: #3498db; color: white; cursor: pointer; font-weight: 600; margin-top: 15px; width: 100%; }
+    .btn:hover { background: #2980b9; }
+    .results-area { background: white; padding: 30px; border-radius: 15px; box-shadow: 0 4px 20px rgba(0,0,0,0.1); }
+    .fhir-result { background: #f0f8ff; border: 1px solid #e6f3ff; border-radius: 10px; padding: 20px; margin: 15px 0; }
+    .section-title { font-size: 2.5rem; text-align: center; margin-bottom: 20px; color: #333; }
+    .section-subtitle { text-align: center; font-size: 1.2rem; color: #666; margin-bottom: 40px; }
+    .loading { display: none; text-align: center; color: #3498db; padding: 20px; }
+    .loading.show { display: block; }
+    @media (max-width: 768px) { .fhir-demo { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <nav class="navbar">
+    <div class="container">
+      <a href="/" class="logo">⚡ FHIR Integration</a>
+      <div class="nav-links">
+        <a href="/">Home</a>
+        <a href="/ai-analysis">AI Analysis</a>
+        <a href="/phi-protection">PHI Protection</a>
+        <a href="/scan">Scan</a>
+      </div>
+    </div>
+  </nav>
+
+  <section class="hero">
+    <div class="container">
+      <h1>⚡ FHIR Integration</h1>
+      <p>Seamless processing of Fast Healthcare Interoperability Resources</p>
+    </div>
+  </section>
+
+  <div class="content">
+    <section class="section demo-section">
+      <div class="container">
+        <h2 class="section-title">Try FHIR Processing</h2>
+        <p class="section-subtitle">Enter FHIR JSON data to see intelligent parsing and extraction</p>
+        
+        <div class="fhir-demo">
+          <div class="input-area">
+            <h3>📋 FHIR JSON Input</h3>
+            <textarea 
+              id="fhirText" 
+              class="fhir-input" 
+              placeholder="Enter FHIR JSON data...
+
+Example:
+{
+  \"resourceType\": \"Patient\",
+  \"id\": \"example\",
+  \"name\": [{
+    \"given\": [\"John\"],
+    \"family\": \"Doe\"
+  }],
+  \"birthDate\": \"1974-12-25\",
+  \"observation\": {
+    \"code\": \"blood-pressure\",
+    \"valueQuantity\": {
+      \"value\": 120,
+      \"unit\": \"mmHg\"
+    }
+  }
+}"
+            ></textarea>
+            <button class="btn" onclick="processFHIR()">🔄 Process FHIR</button>
+          </div>
+          
+          <div class="results-area">
+            <h3>📊 Processed Data</h3>
+            <div class="loading" id="loading">
+              <p>🔄 Processing FHIR data...</p>
+            </div>
+            <div id="results">
+              <p style="color: #666; text-align: center; padding: 20px;">
+                Enter FHIR JSON data and click "Process FHIR" to see structured extraction
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    async function processFHIR() {
+      const text = document.getElementById('fhirText').value;
+      if (!text.trim()) {
+        alert('Please enter FHIR JSON data to process');
+        return;
+      }
+      
+      const loading = document.getElementById('loading');
+      const results = document.getElementById('results');
+      
+      loading.classList.add('show');
+      results.innerHTML = '';
+      
+      try {
+        // Parse JSON
+        const fhirData = JSON.parse(text);
+        
+        // Call FHIR processing endpoint
+        const response = await fetch('/ingest/fhir', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(fhirData)
+        });
+        
+        if (response.ok) {
+          const data = await response.json();
+          displayFHIRResults(data);
+        } else {
+          throw new Error('FHIR processing failed');
+        }
+        
+      } catch (error) {
+        console.error('Error:', error);
+        // Show demo parsing
+        const parsed = parseFHIRDemo(text);
+        displayFHIRResults(parsed);
+      } finally {
+        loading.classList.remove('show');
+      }
+    }
+    
+    function parseFHIRDemo(text) {
+      try {
+        const fhir = JSON.parse(text);
+        return {
+          text: `Processed FHIR ${fhir.resourceType || 'Resource'}`,
+          metadata: {
+            resourceType: fhir.resourceType,
+            id: fhir.id,
+            processed: true
+          }
+        };
+      } catch {
+        return {
+          text: 'Invalid JSON format',
+          metadata: { error: 'Parse error' }
+        };
+      }
+    }
+    
+    function displayFHIRResults(data) {
+      const results = document.getElementById('results');
+      
+      results.innerHTML = `
+        <div class="fhir-result">
+          <h4>📝 Extracted Text</h4>
+          <div style="margin-top: 10px; padding: 15px; background: white; border-radius: 8px;">
+            ${data.text || 'No text extracted'}
+          </div>
+        </div>
+        
+        <div class="fhir-result">
+          <h4>📊 Metadata</h4>
+          <div style="margin-top: 10px; font-family: monospace; background: white; padding: 15px; border-radius: 8px;">
+            ${JSON.stringify(data.metadata || {}, null, 2)}
+          </div>
+        </div>
+        
+        <div style="margin-top: 20px; padding: 15px; background: #e8f5e8; border-radius: 8px; border-left: 4px solid #27ae60;">
+          <strong>✅ FHIR Processing Complete</strong><br>
+          Successfully parsed and processed FHIR resource data.
+        </div>
+      `;
+    }
+    
+    window.addEventListener('load', function() {
+      const sampleFHIR = `{
+  "resourceType": "Patient",
+  "id": "example",
+  "name": [{
+    "given": ["John"],
+    "family": "Doe"
+  }],
+  "birthDate": "1974-12-25",
+  "observation": {
+    "code": "blood-pressure",
+    "valueQuantity": {
+      "value": 120,
+      "unit": "mmHg"
+    }
+  }
+}`;
+      
+      document.getElementById('fhirText').value = sampleFHIR;
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Login - Medicare HealthTech NLP Assistant</title>
+  <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+</head>
+<body class="min-h-screen bg-gradient-to-br from-indigo-50 via-white to-purple-50 flex items-center justify-center px-4">
+  <div class="w-full max-w-md">
+    <div class="bg-white rounded-2xl shadow-xl p-8">
+      <div class="flex items-center justify-center mb-6">
+        <div class="h-10 w-10 rounded-lg bg-indigo-600 text-white flex items-center justify-center text-lg font-semibold">MH</div>
+        <div class="ml-3">
+          <div class="text-xl font-semibold text-gray-900">Medicare HealthTech</div>
+          <div class="text-xs text-gray-500">NLP Assistant Portal</div>
+        </div>
+      </div>
+
+      <h1 class="text-2xl font-bold text-gray-900 text-center mb-6">Sign in to your account</h1>
+
+      <form id="loginForm" class="space-y-5">
+        <div>
+          <label for="username" class="block text-sm font-medium text-gray-700">Email or Username</label>
+          <input id="username" type="text" autocomplete="username" placeholder="email@example.com or username" required class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500" />
+        </div>
+
+        <div>
+          <div class="flex items-center justify-between">
+            <label for="password" class="block text-sm font-medium text-gray-700">Password</label>
+            <button type="button" id="togglePassword" class="text-xs text-indigo-600 hover:text-indigo-700 focus:outline-none">Show</button>
+          </div>
+          <input id="password" type="password" autocomplete="current-password" required class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500" />
+        </div>
+
+        <div class="flex items-center justify-between">
+          <label class="inline-flex items-center">
+            <input id="rememberMe" type="checkbox" class="h-4 w-4 text-indigo-600 border-gray-300 rounded" />
+            <span class="ml-2 text-sm text-gray-600">Remember me</span>
+          </label>
+          <a href="#" class="text-sm text-indigo-600 hover:text-indigo-700">Forgot password?</a>
+        </div>
+
+        <button id="submitBtn" type="submit" class="w-full py-2.5 px-4 rounded-md text-white bg-indigo-600 hover:bg-indigo-700 focus:ring-4 focus:ring-indigo-200 disabled:opacity-60 disabled:cursor-not-allowed flex items-center justify-center">
+          <svg id="spinner" class="hidden animate-spin -ml-1 mr-2 h-5 w-5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"></path>
+          </svg>
+          <span id="submitText">Sign in</span>
+        </button>
+      </form>
+
+      <div id="error" class="mt-4 text-sm text-red-600 hidden"></div>
+      <div id="info" class="mt-3 text-xs text-gray-500">Use <span class="font-medium">demo@example.com</span> or <span class="font-medium">demo</span> with password <span class="font-medium">demo1234</span> for testing.</div>
+    </div>
+  </div>
+
+  <script>
+    const form = document.getElementById('loginForm');
+    const errorDiv = document.getElementById('error');
+    const submitBtn = document.getElementById('submitBtn');
+    const submitText = document.getElementById('submitText');
+    const spinner = document.getElementById('spinner');
+    const togglePassword = document.getElementById('togglePassword');
+    const passwordInput = document.getElementById('password');
+    const rememberMe = document.getElementById('rememberMe');
+
+    function setLoading(loading) {
+      submitBtn.disabled = loading;
+      spinner.classList.toggle('hidden', !loading);
+      submitText.textContent = loading ? 'Signing in…' : 'Sign in';
+    }
+
+    togglePassword.addEventListener('click', () => {
+      const isHidden = passwordInput.type === 'password';
+      passwordInput.type = isHidden ? 'text' : 'password';
+      togglePassword.textContent = isHidden ? 'Hide' : 'Show';
+    });
+
+    (async function redirectIfAuthenticated() {
+      const token = localStorage.getItem('access_token');
+      if (!token) return;
+      try {
+        const resp = await fetch('/users/me/', { headers: { Authorization: `Bearer ${token}` } });
+        if (resp.ok) {
+          window.location.href = '/dashboard';
+        }
+      } catch (_) {}
+    })();
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      errorDiv.classList.add('hidden');
+      setLoading(true);
+      const username = document.getElementById('username').value.trim();
+      const password = passwordInput.value;
+      try {
+        const resp = await fetch('/token', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+          body: `username=${encodeURIComponent(username)}&password=${encodeURIComponent(password)}`
+        });
+        if (!resp.ok) {
+          const data = await resp.json().catch(() => ({}));
+          throw new Error(data.detail || 'Invalid credentials');
+        }
+        const data = await resp.json();
+        if (rememberMe.checked) {
+          localStorage.setItem('access_token', data.access_token);
+        } else {
+          localStorage.setItem('access_token', data.access_token);
+        }
+        window.location.href = '/dashboard';
+      } catch (err) {
+        errorDiv.textContent = err.message;
+        errorDiv.classList.remove('hidden');
+      } finally {
+        setLoading(false);
+      }
+    });
+  </script>
+</body>
+</html>

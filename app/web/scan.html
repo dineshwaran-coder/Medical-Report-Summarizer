@@ -1,0 +1,1091 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Scan Document - HealthTech NLP Assistant</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { 
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif; 
+      line-height: 1.6; 
+      color: #333; 
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+    }
+    .container { max-width: 1400px; margin: 0 auto; padding: 0 20px; }
+    .navbar { background: rgba(255,255,255,0.1); padding: 20px 0; }
+    .navbar .container { display: flex; justify-content: space-between; align-items: center; }
+    .logo { color: white; font-size: 1.5rem; font-weight: 700; text-decoration: none; }
+    .nav-links { display: flex; gap: 30px; align-items: center; }
+    .nav-links a { color: white; text-decoration: none; transition: opacity 0.3s; }
+    .nav-links a:hover { opacity: 0.8; }
+    .language-selector { 
+      padding: 8px 15px; 
+      border: 2px solid rgba(255,255,255,0.3); 
+      background: rgba(255,255,255,0.1); 
+      color: white; 
+      border-radius: 25px; 
+      backdrop-filter: blur(10px);
+    }
+    .hero { text-align: center; padding: 60px 0; color: white; }
+    .hero h1 { font-size: 3rem; font-weight: 700; margin-bottom: 20px; }
+    .hero p { font-size: 1.2rem; margin-bottom: 40px; opacity: 0.9; }
+    .content { background: white; margin: 0 20px; border-radius: 20px 20px 0 0; min-height: 80vh; }
+    
+    /* Health Dashboard */
+    .dashboard { padding: 40px; background: #f8f9ff; border-bottom: 1px solid #e1e5f2; }
+    .health-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px; }
+    .health-card { 
+      background: white; 
+      padding: 25px; 
+      border-radius: 15px; 
+      box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+      border-left: 4px solid #667eea;
+      transition: transform 0.3s ease;
+    }
+    .health-card:hover { transform: translateY(-2px); }
+    .health-card h4 { font-size: 2rem; color: #667eea; margin-bottom: 5px; }
+    .health-card label { font-size: 0.9rem; color: #666; text-transform: uppercase; letter-spacing: 1px; }
+    .health-card input { 
+      width: 100%; 
+      margin-top: 10px; 
+      padding: 12px; 
+      border: 2px solid #e1e5f2; 
+      border-radius: 8px; 
+      font-size: 1rem;
+      transition: border-color 0.3s ease;
+    }
+    .health-card input:focus { outline: none; border-color: #667eea; }
+    
+    /* Scan Section */
+    .scan-section { padding: 40px; }
+    .scan-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; align-items: start; }
+    .upload-panel { background: #f8f9ff; padding: 40px; border-radius: 20px; border: 2px dashed #d1d9ff; text-align: center; transition: all 0.3s ease; }
+    .upload-panel:hover, .upload-panel.dragover { border-color: #667eea; background: #f0f4ff; }
+    .upload-icon { font-size: 4rem; margin-bottom: 20px; }
+    .upload-panel h3 { margin-bottom: 15px; color: #333; }
+    .upload-panel p { color: #666; margin-bottom: 25px; }
+    .file-input { display: none; }
+    .upload-btn { 
+      background: #667eea; 
+      color: white; 
+      padding: 15px 30px; 
+      border: none; 
+      border-radius: 10px; 
+      font-weight: 600; 
+      cursor: pointer;
+      transition: background 0.3s ease;
+      margin: 10px;
+    }
+    .upload-btn:hover { background: #5a67d8; }
+    .upload-btn.secondary { background: transparent; color: #667eea; border: 2px solid #667eea; }
+    .upload-btn.secondary:hover { background: #667eea; color: white; }
+    
+    /* Settings Panel */
+    .settings-panel { background: white; padding: 40px; border-radius: 20px; box-shadow: 0 4px 20px rgba(0,0,0,0.1); }
+    .settings-group { margin-bottom: 25px; }
+    .settings-group label { display: block; font-weight: 600; margin-bottom: 8px; color: #333; }
+    .settings-group select, .settings-group input { 
+      width: 100%; 
+      padding: 12px; 
+      border: 2px solid #e1e5f2; 
+      border-radius: 8px; 
+      font-size: 1rem;
+    }
+    .settings-group select:focus, .settings-group input:focus { outline: none; border-color: #667eea; }
+    .checkbox-group { display: flex; align-items: center; gap: 10px; margin: 20px 0; }
+    .checkbox-group input[type="checkbox"] { width: auto; }
+    .analyze-btn { 
+      width: 100%; 
+      padding: 15px; 
+      background: #667eea; 
+      color: white; 
+      border: none; 
+      border-radius: 10px; 
+      font-size: 1.1rem; 
+      font-weight: 600; 
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+    .analyze-btn:hover { background: #5a67d8; transform: translateY(-1px); }
+    .analyze-btn:disabled { background: #cbd5e0; cursor: not-allowed; transform: none; }
+    
+    /* Results Section */
+    .results-section { padding: 40px; background: #f8f9ff; }
+    .results-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 30px; }
+    .result-card { 
+      background: white; 
+      padding: 30px; 
+      border-radius: 15px; 
+      box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+      border-top: 4px solid #667eea;
+    }
+    .result-card h3 { margin-bottom: 15px; color: #333; }
+    .result-content { 
+      background: #f7fafc; 
+      padding: 20px; 
+      border-radius: 10px; 
+      font-family: 'SF Mono', Monaco, 'Cascadia Code', 'Roboto Mono', Consolas, 'Courier New', monospace; 
+      font-size: 14px; 
+      line-height: 1.6; 
+      color: #4a5568;
+      white-space: pre-wrap;
+    }
+    .med-item { 
+      background: #f0f9ff; 
+      padding: 12px; 
+      margin: 8px 0; 
+      border-radius: 8px; 
+      border-left: 4px solid #3b82f6;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      white-space: normal;
+    }
+    .med-item small { 
+      color: #6b7280; 
+      font-size: 12px; 
+      display: block; 
+      margin-top: 4px;
+    }
+    
+    /* Analysis result styling */
+    .result-content {
+      border-left: 4px solid #667eea;
+      max-height: 200px;
+      overflow-y: auto;
+    } 
+      border-radius: 6px; 
+      border-left: 3px solid #3182ce;
+    }
+    .timeline-item { 
+      margin-bottom: 10px; 
+      padding: 8px; 
+      background: #f0fff4; 
+      border-radius: 6px; 
+      border-left: 3px solid #38a169;
+    }
+    .finding-item { 
+      margin-bottom: 8px; 
+      padding: 8px; 
+      background: #fef5e7; 
+      border-radius: 6px; 
+      border-left: 3px solid #ed8936;
+    }
+    .risk-factor { 
+      margin: 5px 0; 
+      padding: 6px; 
+      background: #fed7d7; 
+      border-radius: 4px; 
+      border-left: 3px solid #e53e3e;
+    }
+    .recommendation { 
+      margin: 5px 0; 
+      padding: 6px; 
+      background: #d4edda; 
+      border-radius: 4px; 
+      border-left: 3px solid #28a745;
+    }
+    .risk-overview { 
+      margin-bottom: 15px; 
+      padding: 10px; 
+      background: #f8f9fa; 
+      border-radius: 6px;
+    }
+    
+    /* Reminders Section */
+    .reminders-section { padding: 40px; border-top: 1px solid #e1e5f2; }
+    .reminder-form { 
+      background: white; 
+      padding: 30px; 
+      border-radius: 15px; 
+      box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+      margin-bottom: 30px;
+    }
+    .reminder-grid { display: grid; grid-template-columns: 1fr 1fr auto; gap: 20px; align-items: end; }
+    .reminder-input { 
+      padding: 12px; 
+      border: 2px solid #e1e5f2; 
+      border-radius: 8px; 
+      font-size: 1rem;
+    }
+    .reminder-input:focus { outline: none; border-color: #667eea; }
+    .reminder-btn { 
+      padding: 12px 20px; 
+      background: #48bb78; 
+      color: white; 
+      border: none; 
+      border-radius: 8px; 
+      font-weight: 600; 
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .reminder-btn:hover { background: #38a169; }
+    .reminder-list { background: white; padding: 30px; border-radius: 15px; box-shadow: 0 4px 20px rgba(0,0,0,0.1); }
+    .reminder-item { 
+      display: flex; 
+      justify-content: space-between; 
+      align-items: center; 
+      padding: 15px; 
+      margin: 10px 0; 
+      background: #f8f9ff; 
+      border-radius: 10px;
+      border-left: 4px solid #667eea;
+    }
+    .delete-btn { 
+      background: #e53e3e; 
+      color: white; 
+      padding: 8px 15px; 
+      border: none; 
+      border-radius: 6px; 
+      cursor: pointer;
+    }
+    .delete-btn:hover { background: #c53030; }
+    
+    .loading { display: none; text-align: center; color: #667eea; padding: 20px; }
+    .loading.show { display: block; }
+    .status { margin: 15px 0; font-weight: 600; }
+    .status.success { color: #48bb78; }
+    .status.error { color: #e53e3e; }
+    .status.processing { color: #667eea; }
+    
+    .section-title { font-size: 2rem; margin-bottom: 15px; color: #333; }
+    .section-subtitle { color: #666; margin-bottom: 30px; }
+    
+    @media (max-width: 768px) {
+      .scan-grid, .reminder-grid { grid-template-columns: 1fr; }
+      .nav-links { display: none; }
+      .hero h1 { font-size: 2rem; }
+      .health-stats { grid-template-columns: repeat(2, 1fr); }
+    }
+  </style>
+</head>
+<body>
+  <!-- Navigation -->
+  <nav class="navbar">
+    <div class="container">
+      <a href="/" class="logo">📄 Document Scanner</a>
+      <div class="nav-links">
+        <a href="/" id="navHome">Home</a>
+        <a href="/ai-analysis" id="navAI">AI Analysis</a>
+        <a href="/document-processing" id="navDoc">Document Processing</a>
+        <a href="/docs" id="navDocs">API Docs</a>
+        <select id="languageSelector" class="language-selector">
+          <option value="en" style="color: #333;">English</option>
+          <option value="ta" style="color: #333;">தமிழ்</option>
+        </select>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Hero Section -->
+  <section class="hero">
+    <div class="container">
+      <h1 id="heroTitle">📋 Advanced Document Scanner</h1>
+      <p id="heroSubtitle">Upload medical documents for intelligent analysis and AI-powered insights</p>
+    </div>
+  </section>
+
+  <!-- Main Content -->
+  <div class="content">
+    <!-- Health Dashboard -->
+    <section class="dashboard">
+      <div class="container">
+        <h2 class="section-title" id="healthOverview">📊 Health Overview</h2>
+        <p class="section-subtitle" id="healthSubtitle">Track your vital signs and health metrics</p>
+        
+        <div class="health-stats">
+          <div class="health-card">
+            <h4 id="bpVal">120/80</h4>
+            <label>Blood Pressure (mmHg)</label>
+            <input id="bpInput" type="text" placeholder="e.g., 120/80" />
+          </div>
+          <div class="health-card">
+            <h4 id="hrVal">72</h4>
+            <label>Heart Rate (bpm)</label>
+            <input id="hrInput" type="number" placeholder="e.g., 72" />
+          </div>
+          <div class="health-card">
+            <h4 id="bsVal">95</h4>
+            <label>Blood Sugar (mg/dL)</label>
+            <input id="bsInput" type="number" placeholder="e.g., 95" />
+          </div>
+          <div class="health-card">
+            <h4 id="bmiVal">24.1</h4>
+            <label>BMI</label>
+            <input id="bmiInput" type="number" step="0.1" placeholder="e.g., 24.1" />
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Document Scanning Section -->
+    <section class="scan-section">
+      <div class="container">
+        <h2 class="section-title">📄 Document Analysis</h2>
+        <p class="section-subtitle">Upload your medical documents for comprehensive AI analysis</p>
+        
+        <div class="scan-grid">
+          <!-- Upload Panel -->
+          <div class="upload-panel" id="uploadPanel">
+            <div class="upload-icon">📁</div>
+            <h3>Upload Medical Document</h3>
+            <p>Drag & drop your file here or click to browse</p>
+            <p style="font-size: 0.9rem; color: #888;">Supported: PDF, PNG, JPEG, JPG, TIFF</p>
+            <input type="file" id="fileInput" class="file-input" accept=".pdf,.png,.jpg,.jpeg,.tiff" />
+            <button class="upload-btn" onclick="document.getElementById('fileInput').click()">
+              📂 Choose File
+            </button>
+            <button class="upload-btn secondary" onclick="showTextInput()">
+              ✏️ Enter Text
+            </button>
+            <div id="textInputArea" style="display: none; margin-top: 20px;">
+              <textarea id="textInput" placeholder="Paste medical text here..." style="width: 100%; height: 150px; padding: 15px; border: 2px solid #e1e5f2; border-radius: 10px; resize: vertical;"></textarea>
+            </div>
+          </div>
+          
+          <!-- Settings Panel -->
+          <div class="settings-panel">
+            <h3>⚙️ Analysis Settings</h3>
+            
+            <div class="settings-group">
+              <label for="docTypeSelect">Document Type</label>
+              <select id="docTypeSelect">
+                <option value="">🤖 Auto Detect</option>
+                <option value="lab_report">🧪 Lab Report</option>
+                <option value="imaging_report">🩻 Imaging Report</option>
+                <option value="prescription">💊 Prescription</option>
+                <option value="medical_report">📋 Medical Report</option>
+                <option value="insurance">🏥 Insurance Document</option>
+                <option value="other">📄 Other</option>
+              </select>
+            </div>
+            
+            <div class="settings-group">
+              <label for="maxSentences">Summary Length</label>
+              <select id="maxSentences">
+                <option value="3">Short (3 sentences)</option>
+                <option value="6" selected>Medium (6 sentences)</option>
+                <option value="10">Long (10 sentences)</option>
+              </select>
+            </div>
+            
+            <div class="checkbox-group">
+              <input type="checkbox" id="redact" checked />
+              <label for="redact">🔒 Redact PHI (HIPAA Compliance)</label>
+            </div>
+            
+            <button class="analyze-btn" id="analyzeBtn">
+              🔬 Analyze Document
+            </button>
+            
+            <div id="status" class="status"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Results Section -->
+    <section class="results-section" id="resultsSection" style="display: none;">
+      <div class="container">
+        <h2 class="section-title">📊 Analysis Results</h2>
+        <div class="results-grid">
+          <div class="result-card">
+            <h3>📋 AI Summary</h3>
+            <div class="result-content" id="summaryContent">
+              Analysis will appear here...
+            </div>
+          </div>
+          
+          <div class="result-card">
+            <h3>💊 Medications</h3>
+            <div class="result-content" id="medicationsContent">
+              Extracted medications will appear here...
+            </div>
+          </div>
+          
+          <div class="result-card">
+            <h3>📝 Summary</h3>
+            <div class="result-content" id="summaryContent">
+              Analysis summary will appear here...
+            </div>
+            <div style="margin-top: 15px;">
+              <button id="saveSummaryBtn" style="display: none;" class="reminder-btn">💾 Save Summary</button>
+              <input id="summaryTitle" type="text" placeholder="Enter summary title..." style="display: none; width: 70%; margin-right: 10px; padding: 8px; border: 1px solid #ddd; border-radius: 4px;">
+            </div>
+          </div>
+          
+          <div class="result-card">
+            <h3>📚 Saved Summaries</h3>
+            <div style="margin-bottom: 15px;">
+              <input id="searchSummaries" type="text" placeholder="Search summaries..." style="width: 70%; margin-right: 10px; padding: 8px; border: 1px solid #ddd; border-radius: 4px;">
+              <button id="searchBtn" class="reminder-btn">🔍 Search</button>
+              <button id="exportBtn" class="reminder-btn">📥 Export</button>
+            </div>
+            <div class="result-content" id="savedSummariesContent">
+              No saved summaries yet...
+            </div>
+          </div>
+          
+          <div class="result-card">
+            <h3>⏰ Timeline</h3>
+            <div class="result-content" id="timelineContent">
+              Medical timeline will appear here...
+            </div>
+          </div>
+          
+          <div class="result-card">
+            <h3>📄 Document Info</h3>
+            <div class="result-content" id="docInfoContent">
+              Document type and metadata...
+            </div>
+          </div>
+          
+          <div class="result-card">
+            <h3>🔍 Key Findings</h3>
+            <div class="result-content" id="keyFindingsContent">
+              Important medical findings will appear here...
+            </div>
+          </div>
+          
+          <div class="result-card">
+            <h3>⚠️ Risk Assessment</h3>
+            <div class="result-content" id="riskAssessmentContent">
+              Risk analysis will appear here...
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Reminders Section -->
+    <section class="reminders-section">
+      <div class="container">
+        <h2 class="section-title">⏰ Health Reminders</h2>
+        <p class="section-subtitle">Set medication and appointment reminders</p>
+        
+        <div class="reminder-form">
+          <h3>📝 Add New Reminder</h3>
+          <div class="reminder-grid">
+            <input id="remTitle" type="text" class="reminder-input" placeholder="Reminder title (e.g., Take medication)" />
+            <input id="remWhen" type="datetime-local" class="reminder-input" />
+            <button class="reminder-btn" id="addReminder">➕ Set Reminder</button>
+          </div>
+        </div>
+        
+        <div class="reminder-list">
+          <h3>📅 Your Reminders</h3>
+          <div id="remList">
+            <p style="color: #666; text-align: center; padding: 20px;">No reminders yet. Add one above!</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const $ = (id) => document.getElementById(id);
+    
+    // Health stats interaction
+    const wireStats = () => {
+      $('bpInput').addEventListener('input', (e) => $('bpVal').textContent = e.target.value || '120/80');
+      $('hrInput').addEventListener('input', (e) => $('hrVal').textContent = e.target.value || '72');
+      $('bsInput').addEventListener('input', (e) => $('bsVal').textContent = e.target.value || '95');
+      $('bmiInput').addEventListener('input', (e) => $('bmiVal').textContent = e.target.value || '24.1');
+    };
+    
+    // File upload handling
+    const uploadPanel = $('uploadPanel');
+    const fileInput = $('fileInput');
+    
+    uploadPanel.addEventListener('dragover', (e) => {
+      e.preventDefault();
+      uploadPanel.classList.add('dragover');
+    });
+    
+    uploadPanel.addEventListener('dragleave', () => {
+      uploadPanel.classList.remove('dragover');
+    });
+    
+    uploadPanel.addEventListener('drop', (e) => {
+      e.preventDefault();
+      uploadPanel.classList.remove('dragover');
+      const files = e.dataTransfer.files;
+      if (files.length > 0) {
+        fileInput.files = files;
+        updateUploadDisplay(files[0]);
+      }
+    });
+    
+    fileInput.addEventListener('change', (e) => {
+      if (e.target.files.length > 0) {
+        updateUploadDisplay(e.target.files[0]);
+      }
+    });
+    
+    function updateUploadDisplay(file) {
+      const panel = $('uploadPanel');
+      panel.innerHTML = `
+        <div class="upload-icon">✅</div>
+        <h3>File Selected</h3>
+        <p><strong>${file.name}</strong></p>
+        <p>Size: ${formatBytes(file.size)} | Type: ${file.type}</p>
+        <button class="upload-btn" onclick="document.getElementById('fileInput').click()">
+          🔄 Change File
+        </button>
+      `;
+    }
+    
+    function showTextInput() {
+      const textArea = $('textInputArea');
+      textArea.style.display = textArea.style.display === 'none' ? 'block' : 'none';
+    }
+    
+    function formatBytes(bytes) {
+      if (bytes === 0) return '0 Bytes';
+      const k = 1024;
+      const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+      const i = Math.floor(Math.log(bytes) / Math.log(k));
+      return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+    }
+    
+    // Document analysis
+    async function analyzeDocument() {
+      const status = $('status');
+      const btn = $('analyzeBtn');
+      
+      status.textContent = '🔄 Processing document...';
+      status.className = 'status processing';
+      btn.disabled = true;
+      btn.textContent = '🔄 Processing...';
+      
+      try {
+        const formData = new FormData();
+        const file = fileInput.files[0];
+        const textInput = $('textInput');
+        const text = textInput ? textInput.value : '';
+        
+        if (file) {
+          formData.append('file', file);
+        } else if (text && text.trim()) {
+          formData.append('text', text);
+        } else {
+          throw new Error('Please upload a file or enter text');
+        }
+        
+        const docTypeSelect = $('docTypeSelect');
+        const docType = docTypeSelect ? docTypeSelect.value : '';
+        if (docType) formData.append('doc_type_override', docType);
+        
+        const redactCheckbox = $('redact');
+        formData.append('redact_phi', redactCheckbox ? (redactCheckbox.checked ? 'true' : 'false') : 'true');
+        
+        const maxSentencesInput = $('maxSentences');
+        formData.append('max_sentences', maxSentencesInput ? maxSentencesInput.value : '6');
+        
+        // Add current language to the request
+        formData.append('language', currentLanguage);
+        
+        const response = await fetch('/process', {
+          method: 'POST',
+          body: formData
+        });
+        
+        if (!response.ok) throw new Error('Analysis failed');
+        
+        const data = await response.json();
+        displayResults(data);
+        
+        status.textContent = '✅ Analysis complete!';
+        status.className = 'status success';
+        
+      } catch (error) {
+        console.error('Error:', error);
+        status.textContent = '❌ ' + error.message;
+        status.className = 'status error';
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '🔬 Analyze Document';
+      }
+    }
+    
+    function displayResults(data) {
+      // Store current analysis data for database saving
+      currentAnalysisData = data;
+      
+      // Show results section
+      $('resultsSection').style.display = 'block';
+      
+      // Update summary - use comprehensive analysis summary
+      $('summaryContent').innerHTML = data.summary || 'No summary generated';
+      
+      // Show OpenAI status
+      const openaiStatus = data.openai_enabled ? 
+        '<span style="background: #10b981; color: white; padding: 2px 8px; border-radius: 4px; font-size: 11px; margin-left: 10px;">🤖 OpenAI Enhanced</span>' :
+        '<span style="background: #6b7280; color: white; padding: 2px 8px; border-radius: 4px; font-size: 11px; margin-left: 10px;">📊 Rule-Based</span>';
+      
+      // Add status to summary section
+      const summaryHeader = $('summaryContent').previousElementSibling;
+      if (summaryHeader && !summaryHeader.querySelector('.openai-status')) {
+        summaryHeader.innerHTML += openaiStatus;
+      }
+      
+      // Show save summary button if there's a summary
+      if (data.summary && data.summary.trim()) {
+        $('saveSummaryBtn').style.display = 'inline-block';
+        $('summaryTitle').style.display = 'inline-block';
+      } else {
+        $('saveSummaryBtn').style.display = 'none';
+        $('summaryTitle').style.display = 'none';
+      }
+      
+      // Update medications - display exactly as in report
+      let medsHtml = 'No medications detected';
+      if (data.medications && data.medications.length > 0) {
+        medsHtml = data.medications.map(med => 
+          `<div class="med-item">💊 ${med.display_text || med.original_text || med.clean_text || 'Unknown'}</div>`
+        ).join('');
+      }
+      $('medicationsContent').innerHTML = medsHtml;
+      
+      // Update timeline - use comprehensive analysis timeline
+      let timelineHtml = 'No timeline events detected';
+      if (data.timeline && data.timeline.length > 0) {
+        timelineHtml = data.timeline.map(item => 
+          `<div class="timeline-item">📅 <strong>${item.date || 'Date'}</strong>: ${item.event || 'Event'}
+           ${item.significance ? `<br><small>Significance: ${item.significance}</small>` : ''}</div>`
+        ).join('');
+      }
+      $('timelineContent').innerHTML = timelineHtml;
+      
+      // Update document info - show comprehensive analysis metadata
+      const riskLevel = data.risk_assessment ? data.risk_assessment.overall_risk_level : 'Unknown';
+      const riskColor = riskLevel === 'High' ? 'red' : riskLevel === 'Medium' ? 'orange' : 'green';
+      
+      $('docInfoContent').innerHTML = `
+        <div><strong>Document Type:</strong> ${data.document_type || 'Unknown'}</div>
+        <div><strong>Risk Level:</strong> <span style="color: ${riskColor}; font-weight: bold;">${riskLevel}</span></div>
+        <div><strong>Key Findings:</strong> ${data.key_findings ? data.key_findings.length : 0} items</div>
+        <div><strong>PHI Redacted:</strong> ${$('redact').checked ? 'Yes' : 'No'}</div>
+        <div><strong>Analysis Confidence:</strong> ${data.confidence_score || 'N/A'}%</div>
+      `;
+      
+      // Update key findings
+      let keyFindingsHtml = 'No key findings identified';
+      if (data.key_findings && data.key_findings.length > 0) {
+        keyFindingsHtml = data.key_findings.map(finding => 
+          `<div class="finding-item">🔍 ${finding}</div>`
+        ).join('');
+      }
+      $('keyFindingsContent').innerHTML = keyFindingsHtml;
+      
+      // Update risk assessment
+      let riskHtml = 'No risk assessment available';
+      if (data.risk_assessment) {
+        const risk = data.risk_assessment;
+        riskHtml = `
+          <div class="risk-overview">
+            <div><strong>Overall Risk:</strong> <span style="color: ${riskColor}; font-weight: bold;">${risk.overall_risk_level || 'Unknown'}</span></div>
+            <div><strong>Risk Score:</strong> ${risk.risk_score || 'N/A'}/10</div>
+          </div>
+        `;
+        
+        if (risk.risk_factors && risk.risk_factors.length > 0) {
+          riskHtml += `
+            <div style="margin-top: 10px;">
+              <strong>Risk Factors:</strong>
+              ${risk.risk_factors.map(factor => `<div class="risk-factor">⚠️ ${factor}</div>`).join('')}
+            </div>
+          `;
+        }
+        
+        if (risk.recommendations && risk.recommendations.length > 0) {
+          riskHtml += `
+            <div style="margin-top: 10px;">
+              <strong>Recommendations:</strong>
+              ${risk.recommendations.map(rec => `<div class="recommendation">💡 ${rec}</div>`).join('')}
+            </div>
+          `;
+        }
+      }
+      $('riskAssessmentContent').innerHTML = riskHtml;
+      
+      // Scroll to results
+      $('resultsSection').scrollIntoView({ behavior: 'smooth' });
+    }
+    
+    // Reminders functionality
+    async function refreshReminders() {
+      try {
+        const response = await fetch('/reminders');
+        const reminders = await response.json();
+        
+        const listDiv = $('remList');
+        if (!Array.isArray(reminders) || reminders.length === 0) {
+          listDiv.innerHTML = '<p style="color: #666; text-align: center; padding: 20px;">No reminders yet. Add one above!</p>';
+          return;
+        }
+        
+        listDiv.innerHTML = reminders.map(reminder => `
+          <div class="reminder-item">
+            <div>
+              <strong>${reminder.title}</strong><br>
+              <small style="color: #666;">${new Date(reminder.when).toLocaleString()}</small>
+            </div>
+            <button class="delete-btn" onclick="deleteReminder('${reminder.id}')">
+              🗑️ Delete
+            </button>
+          </div>
+        `).join('');
+      } catch (error) {
+        console.error('Error fetching reminders:', error);
+      }
+    }
+    
+    async function addReminder() {
+      const title = $('remTitle').value.trim();
+      const when = $('remWhen').value;
+      
+      if (!title || !when) {
+        alert('Please enter both title and date/time');
+        return;
+      }
+      
+      try {
+        const response = await fetch('/reminders', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ title, when })
+        });
+        
+        if (response.ok) {
+          $('remTitle').value = '';
+          $('remWhen').value = '';
+          refreshReminders();
+        } else {
+          throw new Error('Failed to add reminder');
+        }
+      } catch (error) {
+        alert('Error adding reminder: ' + error.message);
+      }
+    }
+    
+    async function deleteReminder(id) {
+      if (!confirm('Are you sure you want to delete this reminder?')) return;
+      
+      try {
+        const response = await fetch(`/reminders/${id}`, { method: 'DELETE' });
+        if (response.ok) {
+          refreshReminders();
+        } else {
+          throw new Error('Failed to delete reminder');
+        }
+      } catch (error) {
+        console.error('Error deleting reminder:', error);
+        alert('Failed to delete reminder');
+      }
+    }
+    
+    // Summary functionality
+    let currentAnalysisData = null; // Store current analysis data
+    
+    async function saveSummary() {
+      const title = $('summaryTitle').value.trim();
+      const content = $('summaryContent').innerText.trim();
+      
+      if (!title) {
+        alert('Please enter a title for the summary');
+        return;
+      }
+      
+      if (!content || content === 'No summary generated') {
+        alert('No summary to save');
+        return;
+      }
+      
+      try {
+        // Extract patient info from current analysis if available
+        let patientInfo = {};
+        if (currentAnalysisData && currentAnalysisData.patient_info) {
+          patientInfo = currentAnalysisData.patient_info;
+        }
+        
+        // Get medications from current analysis
+        let medications = [];
+        if (currentAnalysisData && currentAnalysisData.medications) {
+          medications = currentAnalysisData.medications;
+        }
+        
+        // Get diagnoses from current analysis (extract from summary if available)
+        let diagnoses = [];
+        if (currentAnalysisData && currentAnalysisData.diagnoses) {
+          diagnoses = currentAnalysisData.diagnoses;
+        }
+        
+        const response = await fetch('/summaries', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ 
+            title, 
+            content,
+            document_type: currentAnalysisData?.document_type || 'medical_report',
+            patient_info: patientInfo,
+            medications: medications,
+            diagnoses: diagnoses
+          })
+        });
+        
+        if (response.ok) {
+          $('summaryTitle').value = '';
+          alert('Summary saved successfully to database!');
+          loadSavedSummaries();
+        } else {
+          const error = await response.json();
+          throw new Error(error.detail || 'Failed to save summary');
+        }
+      } catch (error) {
+        console.error('Error saving summary:', error);
+        alert('Failed to save summary: ' + error.message);
+      }
+    }
+    
+    async function loadSavedSummaries(search = '') {
+      try {
+        const url = search ? `/summaries?search=${encodeURIComponent(search)}` : '/summaries';
+        const response = await fetch(url);
+        const summaries = await response.json();
+        
+        const container = $('savedSummariesContent');
+        if (!container) return;
+        
+        if (summaries.length === 0) {
+          container.innerHTML = search ? 'No summaries found matching your search.' : 'No saved summaries yet...';
+          return;
+        }
+        
+        container.innerHTML = summaries.map(summary => `
+          <div class="summary-item" style="background: #f8fafc; padding: 12px; margin: 8px 0; border-radius: 8px; border-left: 4px solid #3b82f6;">
+            <div style="display: flex; justify-content: space-between; align-items: start;">
+              <div style="flex: 1;">
+                <h4 style="margin: 0 0 8px 0; color: #1f2937;">${summary.title}</h4>
+                ${summary.patient_name ? `<p style="margin: 0 0 4px 0; color: #6b7280; font-size: 12px;">Patient: ${summary.patient_name} ${summary.patient_age ? `(${summary.patient_age})` : ''}</p>` : ''}
+                <p style="margin: 0 0 8px 0; color: #4b5563; font-size: 14px;">${summary.content.substring(0, 200)}${summary.content.length > 200 ? '...' : ''}</p>
+                <div style="display: flex; gap: 10px; margin-bottom: 8px;">
+                  ${summary.medications_count > 0 ? `<span style="background: #e0f2fe; color: #0277bd; padding: 2px 6px; border-radius: 4px; font-size: 11px;">💊 ${summary.medications_count} meds</span>` : ''}
+                  ${summary.diagnoses_count > 0 ? `<span style="background: #fef3c7; color: #92400e; padding: 2px 6px; border-radius: 4px; font-size: 11px;">🔍 ${summary.diagnoses_count} diagnoses</span>` : ''}
+                  <span style="background: #f3f4f6; color: #374151; padding: 2px 6px; border-radius: 4px; font-size: 11px;">📄 ${summary.document_type}</span>
+                </div>
+                <small style="color: #6b7280;">Created: ${new Date(summary.created_at).toLocaleString()}</small>
+              </div>
+              <div style="display: flex; gap: 5px;">
+                <button onclick="viewSummaryDetails('${summary.id}')" style="background: #3b82f6; color: white; border: none; padding: 4px 8px; border-radius: 4px; cursor: pointer; font-size: 12px;">👁️</button>
+                <button onclick="deleteSummary('${summary.id}')" style="background: #ef4444; color: white; border: none; padding: 4px 8px; border-radius: 4px; cursor: pointer; font-size: 12px;">🗑️</button>
+              </div>
+            </div>
+          </div>
+        `).join('');
+      } catch (error) {
+        console.error('Error loading summaries:', error);
+        const container = $('savedSummariesContent');
+        if (container) {
+          container.innerHTML = 'Error loading summaries from database.';
+        }
+      }
+    }
+    
+    async function viewSummaryDetails(summaryId) {
+      try {
+        const response = await fetch(`/summaries/${summaryId}`);
+        const summary = await response.json();
+        
+        // Create modal to show full details
+        const modal = document.createElement('div');
+        modal.style.cssText = `
+          position: fixed; top: 0; left: 0; width: 100%; height: 100%; 
+          background: rgba(0,0,0,0.5); display: flex; align-items: center; justify-content: center;
+          z-index: 1000;
+        `;
+        
+        modal.innerHTML = `
+          <div style="background: white; padding: 24px; border-radius: 12px; max-width: 600px; max-height: 80vh; overflow-y: auto; margin: 20px;">
+            <h2 style="margin: 0 0 16px 0; color: #1f2937;">${summary.title}</h2>
+            ${summary.patient_name ? `<p style="margin: 0 0 8px 0; color: #6b7280;"><strong>Patient:</strong> ${summary.patient_name} ${summary.patient_age ? `(${summary.patient_age})` : ''} ${summary.patient_gender ? `- ${summary.patient_gender}` : ''}</p>` : ''}
+            <p style="margin: 0 0 8px 0; color: #6b7280;"><strong>Document Type:</strong> ${summary.document_type}</p>
+            <p style="margin: 0 0 8px 0; color: #6b7280;"><strong>Created:</strong> ${new Date(summary.created_at).toLocaleString()}</p>
+            <div style="margin: 16px 0;">
+              <h3 style="margin: 0 0 8px 0; color: #1f2937;">Summary Content:</h3>
+              <div style="background: #f8fafc; padding: 12px; border-radius: 6px; white-space: pre-wrap; font-family: monospace; font-size: 14px;">${summary.content}</div>
+            </div>
+            ${summary.medications && summary.medications.length > 0 ? `
+              <div style="margin: 16px 0;">
+                <h3 style="margin: 0 0 8px 0; color: #1f2937;">Medications (${summary.medications.length}):</h3>
+                <div style="background: #fef3c7; padding: 12px; border-radius: 6px;">
+                  ${summary.medications.map(med => `<div style="margin: 4px 0;">💊 ${med.medication_text}</div>`).join('')}
+                </div>
+              </div>
+            ` : ''}
+            <div style="margin-top: 20px; text-align: right;">
+              <button onclick="this.closest('div[style*=fixed]').remove()" style="background: #6b7280; color: white; border: none; padding: 8px 16px; border-radius: 6px; cursor: pointer;">Close</button>
+            </div>
+          </div>
+        `;
+        
+        document.body.appendChild(modal);
+        modal.addEventListener('click', (e) => {
+          if (e.target === modal) modal.remove();
+        });
+        
+      } catch (error) {
+        console.error('Error viewing summary:', error);
+        alert('Failed to load summary details');
+      }
+    }
+    
+    async function deleteSummary(id) {
+      if (!confirm('Are you sure you want to delete this summary from the database?')) return;
+      
+      try {
+        const response = await fetch(`/summaries/${id}`, { method: 'DELETE' });
+        if (response.ok) {
+          loadSavedSummaries();
+        } else {
+          throw new Error('Failed to delete summary');
+        }
+      } catch (error) {
+        console.error('Error deleting summary:', error);
+        alert('Failed to delete summary from database');
+      }
+    }
+    
+    async function searchSummaries() {
+      const query = $('searchSummaries').value.trim();
+      loadSavedSummaries(query);
+    }
+    
+    async function exportSummaries() {
+      try {
+        const response = await fetch('/summaries/export?format=json');
+        const data = await response.text();
+        
+        // Create download link
+        const blob = new Blob([data], { type: 'application/json' });
+        const url = window.URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `summaries_export_${new Date().toISOString().split('T')[0]}.json`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        window.URL.revokeObjectURL(url);
+        
+        alert('Summaries exported successfully!');
+      } catch (error) {
+        console.error('Error exporting summaries:', error);
+        alert('Failed to export summaries');
+      }
+    }
+    
+    // Language switching functionality
+    let currentLanguage = 'en';
+    let translations = {};
+
+    // Load translations for a language
+    async function loadTranslations(lang) {
+      try {
+        const response = await fetch(`/translations/${lang}`);
+        translations[lang] = await response.json();
+      } catch (error) {
+        console.error('Error loading translations:', error);
+      }
+    }
+
+    // Update page content with translations
+    function updateScanPageContent(lang) {
+      const t = translations[lang] || {};
+      
+      // Update navigation
+      if ($('navHome')) $('navHome').textContent = t.home || 'Home';
+      if ($('navAI')) $('navAI').textContent = t.ai_analysis || 'AI Analysis';
+      if ($('navDoc')) $('navDoc').textContent = t.document_processing || 'Document Processing';
+      if ($('navDocs')) $('navDocs').textContent = 'API Docs'; // Keep English
+      
+      // Update hero section
+      if ($('heroTitle')) $('heroTitle').textContent = `📋 ${t.scan_document || 'Advanced Document Scanner'}`;
+      if ($('heroSubtitle')) $('heroSubtitle').textContent = t.hero_subtitle || 'Upload medical documents for intelligent analysis and AI-powered insights';
+      
+      // Update health dashboard
+      if ($('healthOverview')) $('healthOverview').textContent = `📊 ${t.health_dashboard || 'Health Overview'}`;
+      if ($('healthSubtitle')) $('healthSubtitle').textContent = 'Track your vital signs and health metrics';
+      
+      // Update form elements
+      updateFormElements(t);
+    }
+
+    function updateFormElements(t) {
+      // Update analyze button
+      const analyzeBtn = $('analyzeBtn');
+      if (analyzeBtn && !analyzeBtn.disabled) {
+        analyzeBtn.textContent = `🔬 ${t.analyze_document || 'Analyze Document'}`;
+      }
+      
+      // Update other UI elements as needed
+      // You can add more form elements here
+    }
+
+    // Language selector event listener
+    if ($('languageSelector')) {
+      $('languageSelector').addEventListener('change', async function(e) {
+        const selectedLang = e.target.value;
+        
+        if (!translations[selectedLang]) {
+          await loadTranslations(selectedLang);
+        }
+        
+        currentLanguage = selectedLang;
+        updateScanPageContent(selectedLang);
+        
+        // Store preference
+        localStorage.setItem('preferredLanguage', selectedLang);
+      });
+    }
+
+    // Initialize language on page load
+    async function initializeLanguage() {
+      // Load saved preference
+      const savedLang = localStorage.getItem('preferredLanguage') || 'en';
+      if ($('languageSelector')) {
+        $('languageSelector').value = savedLang;
+      }
+      
+      // Load English translations by default
+      await loadTranslations('en');
+      
+      // Load saved language if different
+      if (savedLang !== 'en') {
+        await loadTranslations(savedLang);
+        currentLanguage = savedLang;
+        updateScanPageContent(savedLang);
+      }
+    }
+
+    // Event listeners
+    $('analyzeBtn').addEventListener('click', analyzeDocument);
+    $('addReminder').addEventListener('click', addReminder);
+    $('saveSummaryBtn').addEventListener('click', saveSummary);
+    $('searchBtn').addEventListener('click', searchSummaries);
+    $('exportBtn').addEventListener('click', exportSummaries);
+    $('searchSummaries').addEventListener('keypress', (e) => {
+      if (e.key === 'Enter') searchSummaries();
+    });
+    
+    // Load saved summaries on page load
+    loadSavedSummaries();
+    
+    // Initialize
+    wireStats();
+    refreshReminders();
+    initializeLanguage();
+  </script>
+</body>
+</html>
+
+

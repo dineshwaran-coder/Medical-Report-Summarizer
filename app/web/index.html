@@ -1,0 +1,354 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>HealthTech NLP Assistant - Smart Medical Document Analysis</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { 
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif; 
+      line-height: 1.6; 
+      color: #333; 
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+    }
+    .container { max-width: 1200px; margin: 0 auto; padding: 0 20px; }
+    .hero { text-align: center; padding: 80px 0; color: white; }
+    .hero h1 { font-size: 3.5rem; font-weight: 700; margin-bottom: 20px; text-shadow: 2px 2px 4px rgba(0,0,0,0.3); }
+    .hero p { font-size: 1.3rem; margin-bottom: 40px; opacity: 0.9; }
+    .cta-buttons { display: flex; justify-content: center; gap: 20px; flex-wrap: wrap; margin-bottom: 60px; }
+    .btn { 
+      padding: 15px 30px; 
+      border: none; 
+      border-radius: 50px; 
+      text-decoration: none; 
+      font-weight: 600; 
+      transition: all 0.3s ease;
+      display: inline-block;
+    }
+    .btn-primary { 
+      background: #fff; 
+      color: #667eea; 
+      box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+    }
+    .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(0,0,0,0.3); }
+    .btn-secondary { 
+      background: transparent; 
+      color: #fff; 
+      border: 2px solid #fff;
+    }
+    .btn-secondary:hover { background: #fff; color: #667eea; }
+    .features { 
+      background: #fff; 
+      padding: 80px 0; 
+      clip-path: polygon(0 5%, 100% 0%, 100% 95%, 0% 100%);
+      margin-top: -50px;
+    }
+    .features-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 40px; margin-top: 60px; }
+    .feature-card { 
+      background: #f8f9ff; 
+      padding: 40px 30px; 
+      border-radius: 15px; 
+      text-align: center;
+      transition: transform 0.3s ease;
+      border: 1px solid #e1e5f2;
+    }
+    .feature-card:hover { transform: translateY(-5px); }
+    .feature-card[onclick]:hover { transform: translateY(-8px); box-shadow: 0 8px 25px rgba(102, 126, 234, 0.3); }
+    .feature-icon { 
+      width: 80px; 
+      height: 80px; 
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      border-radius: 50%; 
+      margin: 0 auto 20px; 
+      display: flex; 
+      align-items: center; 
+      justify-content: center;
+      font-size: 2rem;
+    }
+    .feature-card h3 { color: #333; margin-bottom: 15px; font-size: 1.4rem; }
+    .feature-card p { color: #666; line-height: 1.7; }
+    .stats { background: #2c3e50; color: #fff; padding: 60px 0; }
+    .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 40px; text-align: center; }
+    .stat-item h3 { font-size: 2.5rem; color: #3498db; margin-bottom: 10px; }
+    .stat-item p { opacity: 0.8; }
+    .section-title { text-align: center; font-size: 2.5rem; margin-bottom: 20px; color: #333; }
+    .section-subtitle { text-align: center; font-size: 1.2rem; color: #666; margin-bottom: 50px; }
+    .footer { background: #1a1a1a; color: #fff; padding: 40px 0; text-align: center; }
+    .footer p { opacity: 0.7; }
+    @media (max-width: 768px) {
+      .hero h1 { font-size: 2.5rem; }
+      .cta-buttons { flex-direction: column; align-items: center; }
+      .features { clip-path: none; margin-top: 0; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Hero Section -->
+  <section class="hero">
+    <div class="container">
+      <!-- Language Selector + Logout -->
+      <div style="position: absolute; top: 20px; right: 20px; display: flex; align-items: center; gap: 10px;">
+        <select id="languageSelector" style="padding: 8px 15px; border: 2px solid rgba(255,255,255,0.3); background: rgba(255,255,255,0.1); color: white; border-radius: 25px; backdrop-filter: blur(10px);">
+          <option value="en" style="color: #333;">English</option>
+          <option value="ta" style="color: #333;">தமிழ்</option>
+        </select>
+        <button id="logoutBtn" style="padding: 8px 14px; border: 2px solid rgba(255,255,255,0.8); background: rgba(255,255,255,0.15); color: #fff; border-radius: 25px; cursor: pointer;">Logout</button>
+      </div>
+      
+      <h1 id="heroTitle">🏥 HealthTech NLP Assistant</h1>
+      <p id="heroSubtitle">Transform your medical documents with AI-powered analysis and insights</p>
+      <div class="cta-buttons">
+        <a href="/scan" class="btn btn-primary" id="scanBtn">📄 <span id="scanText">Scan Document</span></a>
+        <a href="/docs" class="btn btn-secondary" id="docsBtn">📚 <span id="docsText">API Documentation</span></a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Features Section -->
+  <section class="features">
+    <div class="container">
+      <h2 class="section-title" id="featuresTitle">Powerful Features</h2>
+      <p class="section-subtitle" id="featuresSubtitle">Everything you need to analyze medical documents efficiently</p>
+      
+      <div class="features-grid">
+        <div class="feature-card" onclick="window.location.href='/document-processing'" style="cursor: pointer; transition: all 0.3s ease;">
+          <div class="feature-icon">🔍</div>
+          <h3 id="feature1Title">Smart Document Processing</h3>
+          <p id="feature1Desc">Advanced OCR technology extracts text from PDFs and images with high accuracy. Supports multiple formats including PNG, JPEG, and PDF documents.</p>
+          <div style="margin-top: 15px; color: #667eea; font-weight: 600;" id="feature1Link">→ Try Document Processing</div>
+        </div>
+        
+        <div class="feature-card" onclick="window.location.href='/ai-analysis'" style="cursor: pointer; transition: all 0.3s ease;">
+          <div class="feature-icon">🤖</div>
+          <h3 id="feature2Title">AI-Powered Analysis</h3>
+          <p id="feature2Desc">Generate intelligent summaries tailored for both patients and clinicians. Our AI understands medical context and terminology.</p>
+          <div style="margin-top: 15px; color: #667eea; font-weight: 600;" id="feature2Link">→ Try AI Analysis Live</div>
+        </div>
+        
+        <div class="feature-card" onclick="window.location.href='/medication-extraction'" style="cursor: pointer; transition: all 0.3s ease;">
+          <div class="feature-icon">💊</div>
+          <h3 id="feature3Title">Medication Extraction</h3>
+          <p id="feature3Desc">Automatically identify and extract medications, dosages, and treatment timelines from medical documents with precision.</p>
+          <div style="margin-top: 15px; color: #667eea; font-weight: 600;" id="feature3Link">→ Try Medication Extraction</div>
+        </div>
+        
+        <div class="feature-card" onclick="window.location.href='/lab-analysis'" style="cursor: pointer; transition: all 0.3s ease;">
+          <div class="feature-icon">📊</div>
+          <h3 id="feature4Title">Lab Results Analysis</h3>
+          <p id="feature4Desc">Parse and organize laboratory results, imaging reports, and diagnostic data into structured, easy-to-understand formats.</p>
+          <div style="margin-top: 15px; color: #667eea; font-weight: 600;" id="feature4Link">→ Try Lab Analysis</div>
+        </div>
+        
+        <div class="feature-card" onclick="window.location.href='/phi-protection'" style="cursor: pointer; transition: all 0.3s ease;">
+          <div class="feature-icon">🔒</div>
+          <h3 id="feature5Title">PHI Protection</h3>
+          <p id="feature5Desc">Built-in PHI redaction ensures patient privacy and HIPAA compliance. Your sensitive data remains secure and protected.</p>
+          <div style="margin-top: 15px; color: #667eea; font-weight: 600;" id="feature5Link">→ Try PHI Protection</div>
+        </div>
+        
+        <div class="feature-card" onclick="window.location.href='/fhir-integration'" style="cursor: pointer; transition: all 0.3s ease;">
+          <div class="feature-icon">⚡</div>
+          <h3 id="feature6Title">FHIR Integration</h3>
+          <p id="feature6Desc">Seamlessly process FHIR-compliant data and integrate with existing healthcare systems and electronic health records.</p>
+          <div style="margin-top: 15px; color: #667eea; font-weight: 600;" id="feature6Link">→ Try FHIR Integration</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Stats Section -->
+  <section class="stats">
+    <div class="container">
+      <div class="stats-grid">
+        <div class="stat-item">
+          <h3>99.5%</h3>
+          <p id="stat1Text">OCR Accuracy Rate</p>
+        </div>
+        <div class="stat-item">
+          <h3 id="stat2Value">< 2s</h3>
+          <p id="stat2Text">Average Processing Time</p>
+        </div>
+        <div class="stat-item">
+          <h3>15+</h3>
+          <p id="stat3Text">Document Types Supported</p>
+        </div>
+        <div class="stat-item">
+          <h3>100%</h3>
+          <p id="stat4Text">HIPAA Compliant</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="container">
+      <p id="footerText">&copy; 2025 HealthTech NLP Assistant. Empowering healthcare with intelligent document analysis.</p>
+    </div>
+  </footer>
+
+  <script>
+    // Language switching functionality
+    let currentLanguage = 'en';
+    let translations = {};
+
+    // Load translations for a language
+    async function loadTranslations(lang) {
+      try {
+        const response = await fetch(`/translations/${lang}`);
+        translations[lang] = await response.json();
+      } catch (error) {
+        console.error('Error loading translations:', error);
+      }
+    }
+
+    // Update page content with translations
+    function updateContent(lang) {
+      const t = translations[lang] || {};
+      
+      // Update hero section
+      document.getElementById('heroTitle').textContent = `🏥 ${t.hero_title || 'HealthTech NLP Assistant'}`;
+      document.getElementById('heroSubtitle').textContent = t.hero_subtitle || 'Transform your medical documents with AI-powered analysis and insights';
+      document.getElementById('scanText').textContent = t.scan_document || 'Scan Document';
+      document.getElementById('docsText').textContent = t.api_documentation || 'API Documentation';
+      
+      // Update features section
+      document.getElementById('featuresTitle').textContent = t.powerful_features || 'Powerful Features';
+      document.getElementById('featuresSubtitle').textContent = t.features_subtitle || 'Everything you need to analyze medical documents efficiently';
+      
+      // Update feature cards
+      updateFeatureCards(t);
+      
+      // Update stats section
+      updateStats(t);
+      
+      // Update footer
+      document.getElementById('footerText').textContent = `© 2025 ${t.hero_title || 'HealthTech NLP Assistant'}. ${t.footer_text || 'Empowering healthcare with intelligent document analysis.'}`;
+    }
+
+    function updateFeatureCards(t) {
+      // Update individual feature cards by ID
+      const features = [
+        {
+          titleId: 'feature1Title',
+          descId: 'feature1Desc', 
+          linkId: 'feature1Link',
+          title: t.smart_document_detection || 'Smart Document Processing',
+          desc: t.document_detection_desc || 'Advanced OCR technology extracts text from PDFs and images with high accuracy. Supports multiple formats including PNG, JPEG, and PDF documents.',
+          link: `→ ${t.try_feature || 'Try'} ${t.document_processing || 'Document Processing'}`
+        },
+        {
+          titleId: 'feature2Title',
+          descId: 'feature2Desc',
+          linkId: 'feature2Link', 
+          title: t.ai_powered_analysis || 'AI-Powered Analysis',
+          desc: t.ai_analysis_desc || 'Generate intelligent summaries tailored for both patients and clinicians. Our AI understands medical context and terminology.',
+          link: `→ ${t.try_feature || 'Try'} ${t.ai_analysis || 'AI Analysis Live'}`
+        },
+        {
+          titleId: 'feature3Title',
+          descId: 'feature3Desc',
+          linkId: 'feature3Link',
+          title: t.medication_management || 'Medication Extraction', 
+          desc: t.medication_desc || 'Automatically identify and extract medications, dosages, and treatment timelines from medical documents with precision.',
+          link: `→ ${t.try_feature || 'Try'} ${t.medication_extraction || 'Medication Extraction'}`
+        },
+        {
+          titleId: 'feature4Title',
+          descId: 'feature4Desc',
+          linkId: 'feature4Link',
+          title: t.lab_results_analysis || 'Lab Results Analysis',
+          desc: t.lab_desc || 'Parse and organize laboratory results, imaging reports, and diagnostic data into structured, easy-to-understand formats.',
+          link: `→ ${t.try_feature || 'Try'} ${t.lab_analysis || 'Lab Analysis'}`
+        },
+        {
+          titleId: 'feature5Title',
+          descId: 'feature5Desc', 
+          linkId: 'feature5Link',
+          title: t.phi_compliant || 'PHI Protection',
+          desc: t.phi_desc || 'Built-in PHI redaction ensures patient privacy and HIPAA compliance. Your sensitive data remains secure and protected.',
+          link: `→ ${t.try_feature || 'Try'} ${t.phi_protection || 'PHI Protection'}`
+        },
+        {
+          titleId: 'feature6Title',
+          descId: 'feature6Desc',
+          linkId: 'feature6Link', 
+          title: t.fhir_ready || 'FHIR Integration',
+          desc: t.fhir_desc || 'Seamlessly process FHIR-compliant data and integrate with existing healthcare systems and electronic health records.',
+          link: `→ ${t.try_feature || 'Try'} ${t.fhir_integration || 'FHIR Integration'}`
+        }
+      ];
+
+      features.forEach(feature => {
+        const titleEl = document.getElementById(feature.titleId);
+        const descEl = document.getElementById(feature.descId);
+        const linkEl = document.getElementById(feature.linkId);
+        
+        if (titleEl) titleEl.textContent = feature.title;
+        if (descEl) descEl.textContent = feature.desc;
+        if (linkEl) linkEl.textContent = feature.link;
+      });
+    }
+    
+    function updateStats(t) {
+      // Update stats section
+      const stat1 = document.getElementById('stat1Text');
+      const stat2Value = document.getElementById('stat2Value');
+      const stat2Text = document.getElementById('stat2Text');
+      const stat3 = document.getElementById('stat3Text');
+      const stat4 = document.getElementById('stat4Text');
+      
+      if (stat1) stat1.textContent = t.ocr_accuracy || 'OCR Accuracy Rate';
+      if (stat2Value) stat2Value.textContent = t.seconds || '< 2s';
+      if (stat2Text) stat2Text.textContent = t.avg_processing || 'Average Processing Time';
+      if (stat3) stat3.textContent = t.document_types || 'Document Types Supported';
+      if (stat4) stat4.textContent = t.hipaa_compliant || 'HIPAA Compliant';
+    }
+
+    // Language selector event listener
+    document.getElementById('languageSelector').addEventListener('change', async function(e) {
+      const selectedLang = e.target.value;
+      
+      if (!translations[selectedLang]) {
+        await loadTranslations(selectedLang);
+      }
+      
+      currentLanguage = selectedLang;
+      updateContent(selectedLang);
+      
+      // Store preference
+      localStorage.setItem('preferredLanguage', selectedLang);
+    });
+
+    // Initialize on page load
+    document.addEventListener('DOMContentLoaded', async function() {
+      // Load saved preference
+      const savedLang = localStorage.getItem('preferredLanguage') || 'en';
+      document.getElementById('languageSelector').value = savedLang;
+      
+      // Load English translations by default
+      await loadTranslations('en');
+      
+      // Load saved language if different
+      if (savedLang !== 'en') {
+        await loadTranslations(savedLang);
+        currentLanguage = savedLang;
+        updateContent(savedLang);
+      }
+
+      // Logout button handler
+      const logoutBtn = document.getElementById('logoutBtn');
+      if (logoutBtn) {
+        logoutBtn.addEventListener('click', function () {
+          try { localStorage.removeItem('access_token'); } catch (e) {}
+          window.location.href = '/login';
+        });
+      }
+    });
+  </script>
+</body>
+</html>
+
+

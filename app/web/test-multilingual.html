@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <title>Multilingual Analysis Test</title>
+    <style>
+        body { font-family: Arial, sans-serif; max-width: 800px; margin: 0 auto; padding: 20px; }
+        .test-section { margin: 20px 0; padding: 20px; border: 1px solid #ddd; border-radius: 8px; }
+        .language-selector { margin: 10px 0; }
+        textarea { width: 100%; height: 150px; margin: 10px 0; }
+        button { padding: 10px 20px; background: #007bff; color: white; border: none; border-radius: 4px; cursor: pointer; }
+        button:hover { background: #0056b3; }
+        .result { margin: 10px 0; padding: 15px; background: #f8f9fa; border-radius: 4px; }
+        .tamil { direction: ltr; }
+    </style>
+</head>
+<body>
+    <h1>🌐 Multilingual Medical Analysis Test</h1>
+    
+    <div class="test-section">
+        <h2>Test Medical Analysis in Different Languages</h2>
+        
+        <div class="language-selector">
+            <label>Select Language:</label>
+            <select id="languageSelect">
+                <option value="en">English</option>
+                <option value="ta">Tamil (தமிழ்)</option>
+            </select>
+        </div>
+        
+        <textarea id="medicalText" placeholder="Enter medical text here...">
+Patient: John Smith, Age: 45
+Medical History: Diabetes Type 2, High Blood Pressure
+Current Medications: Metformin 500mg twice daily, Lisinopril 10mg daily  
+Lab Results: Blood Glucose 180 mg/dL (elevated), BP 150/95 mmHg (high)
+Assessment: Uncontrolled diabetes and hypertension
+Plan: Increase medication dosage, follow up in 2 weeks
+        </textarea>
+        
+        <button onclick="analyzeText()">🔬 Analyze Document</button>
+        
+        <div id="analysisResult" class="result" style="display: none;">
+            <h3>Analysis Result:</h3>
+            <div id="resultContent"></div>
+        </div>
+    </div>
+    
+    <script>
+        async function analyzeText() {
+            const text = document.getElementById('medicalText').value;
+            const language = document.getElementById('languageSelect').value;
+            const resultDiv = document.getElementById('analysisResult');
+            const contentDiv = document.getElementById('resultContent');
+            
+            if (!text.trim()) {
+                alert('Please enter some medical text to analyze');
+                return;
+            }
+            
+            try {
+                const formData = new FormData();
+                formData.append('text', text);
+                formData.append('language', language);
+                formData.append('redact_phi', 'false'); // For testing
+                
+                contentDiv.innerHTML = '🔄 Analyzing...';
+                resultDiv.style.display = 'block';
+                
+                const response = await fetch('/process', {
+                    method: 'POST',
+                    body: formData
+                });
+                
+                if (!response.ok) {
+                    throw new Error('Analysis failed');
+                }
+                
+                const result = await response.json();
+                
+                // Display results
+                let html = `
+                    <div class="${language === 'ta' ? 'tamil' : ''}">
+                        <h4>📋 Summary:</h4>
+                        <p>${result.summary}</p>
+                        
+                        <h4>📄 Document Type:</h4>
+                        <p>${result.document_type}</p>
+                        
+                        <h4>💊 Medications (${result.medications ? result.medications.length : 0}):</h4>
+                        <ul>
+                `;
+                
+                if (result.medications && result.medications.length > 0) {
+                    result.medications.forEach(med => {
+                        html += `<li>${med.description || med.name}</li>`;
+                    });
+                } else {
+                    html += `<li>${language === 'ta' ? 'மருந்துகள் கண்டறியப்படவில்லை' : 'No medications detected'}</li>`;
+                }
+                
+                html += `
+                        </ul>
+                        
+                        <h4>📅 Timeline (${result.timeline ? result.timeline.length : 0} events):</h4>
+                        <ul>
+                `;
+                
+                if (result.timeline && result.timeline.length > 0) {
+                    result.timeline.forEach(event => {
+                        html += `<li>${event.display || event.event}</li>`;
+                    });
+                } else {
+                    html += `<li>${language === 'ta' ? 'காலவரிசை நிகழ்வுகள் கண்டறியப்படவில்லை' : 'No timeline events detected'}</li>`;
+                }
+                
+                html += `
+                        </ul>
+                        
+                        <h4>🔍 Key Findings (${result.key_findings ? result.key_findings.length : 0}):</h4>
+                        <ul>
+                `;
+                
+                if (result.key_findings && result.key_findings.length > 0) {
+                    result.key_findings.forEach(finding => {
+                        html += `<li>${finding}</li>`;
+                    });
+                } else {
+                    html += `<li>${language === 'ta' ? 'முக்கிய கண்டுபிடிப்புகள் அடையாளம் காணப்படவில்லை' : 'No key findings identified'}</li>`;
+                }
+                
+                html += `
+                        </ul>
+                        
+                        <h4>📊 Confidence Score:</h4>
+                        <p>${result.confidence_score}%</p>
+                    </div>
+                `;
+                
+                contentDiv.innerHTML = html;
+                
+            } catch (error) {
+                console.error('Error:', error);
+                contentDiv.innerHTML = `❌ Error: ${error.message}`;
+            }
+        }
+    </script>
+</body>
+</html>

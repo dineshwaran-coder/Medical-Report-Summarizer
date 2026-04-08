@@ -1,0 +1,312 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Medication Extraction - HealthTech NLP Assistant</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { 
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif; 
+      line-height: 1.6; 
+      color: #333; 
+      background: linear-gradient(135deg, #e74c3c 0%, #c0392b 100%);
+      min-height: 100vh;
+    }
+    .container { max-width: 1200px; margin: 0 auto; padding: 0 20px; }
+    .navbar { background: rgba(255,255,255,0.1); padding: 20px 0; }
+    .navbar .container { display: flex; justify-content: space-between; align-items: center; }
+    .logo { color: white; font-size: 1.5rem; font-weight: 700; text-decoration: none; }
+    .nav-links { display: flex; gap: 30px; }
+    .nav-links a { color: white; text-decoration: none; transition: opacity 0.3s; }
+    .nav-links a:hover { opacity: 0.8; }
+    .hero { text-align: center; padding: 60px 0; color: white; }
+    .hero h1 { font-size: 3rem; font-weight: 700; margin-bottom: 20px; }
+    .hero p { font-size: 1.2rem; margin-bottom: 40px; opacity: 0.9; }
+    .content { background: white; margin: 0 20px; border-radius: 20px 20px 0 0; min-height: 70vh; }
+    .section { padding: 60px 40px; }
+    .demo-section { background: #fff5f5; }
+    .med-demo { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; align-items: start; }
+    .input-area { 
+      background: white; 
+      padding: 30px; 
+      border-radius: 15px; 
+      box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+    }
+    .med-input { 
+      width: 100%; 
+      min-height: 200px; 
+      border: 2px solid #ffe6e6; 
+      border-radius: 10px; 
+      padding: 20px; 
+      font-family: inherit; 
+      resize: vertical;
+    }
+    .med-input:focus { outline: none; border-color: #e74c3c; }
+    .btn { 
+      padding: 12px 24px; 
+      border: none; 
+      border-radius: 8px; 
+      background: #e74c3c; 
+      color: white; 
+      cursor: pointer; 
+      font-weight: 600;
+      margin-top: 15px;
+      width: 100%;
+    }
+    .btn:hover { background: #c0392b; }
+    .results-area { background: white; padding: 30px; border-radius: 15px; box-shadow: 0 4px 20px rgba(0,0,0,0.1); }
+    .med-card { 
+      background: #fff5f5; 
+      border: 1px solid #ffe6e6; 
+      border-radius: 10px; 
+      padding: 15px; 
+      margin: 10px 0;
+      border-left: 4px solid #e74c3c;
+    }
+    .med-name { font-weight: 600; color: #c0392b; font-size: 1.1rem; }
+    .med-details { color: #666; margin-top: 5px; }
+    .features-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 30px; margin-top: 40px; }
+    .feature-card { background: #fff5f5; padding: 30px; border-radius: 15px; border: 1px solid #ffe6e6; }
+    .feature-card h3 { color: #c0392b; margin-bottom: 15px; }
+    .feature-card ul { list-style: none; }
+    .feature-card li { padding: 8px 0; padding-left: 25px; position: relative; }
+    .feature-card li:before { content: "💊"; position: absolute; left: 0; }
+    .section-title { font-size: 2.5rem; text-align: center; margin-bottom: 20px; color: #333; }
+    .section-subtitle { text-align: center; font-size: 1.2rem; color: #666; margin-bottom: 40px; }
+    .loading { display: none; text-align: center; color: #e74c3c; padding: 20px; }
+    .loading.show { display: block; }
+    @media (max-width: 768px) {
+      .med-demo { grid-template-columns: 1fr; }
+      .nav-links { display: none; }
+      .hero h1 { font-size: 2rem; }
+      .section { padding: 40px 20px; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Navigation -->
+  <nav class="navbar">
+    <div class="container">
+      <a href="/" class="logo">💊 Medication Extraction</a>
+      <div class="nav-links">
+        <a href="/">Home</a>
+        <a href="/ai-analysis">AI Analysis</a>
+        <a href="/document-processing">Document Processing</a>
+        <a href="/scan">Scan Document</a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Hero Section -->
+  <section class="hero">
+    <div class="container">
+      <h1>💊 Smart Medication Extraction</h1>
+      <p>Automatically identify medications, dosages, and treatment schedules from medical text</p>
+    </div>
+  </section>
+
+  <!-- Main Content -->
+  <div class="content">
+    <!-- Demo Section -->
+    <section class="section demo-section">
+      <div class="container">
+        <h2 class="section-title">Try Medication Extraction</h2>
+        <p class="section-subtitle">Enter medical text to see our AI identify medications and their details</p>
+        
+        <div class="med-demo">
+          <div class="input-area">
+            <h3>📝 Medical Text Input</h3>
+            <textarea 
+              id="medicalText" 
+              class="med-input" 
+              placeholder="Enter medical text with medications...
+
+Example:
+Patient is prescribed Lisinopril 10mg once daily for hypertension.
+Continue Metformin 500mg twice daily with meals.
+Start Atorvastatin 20mg at bedtime for cholesterol.
+Take Ibuprofen 400mg as needed for pain, max 3 times daily.
+Discontinue previous Aspirin 81mg daily."
+            ></textarea>
+            <button class="btn" onclick="extractMedications()">🔍 Extract Medications</button>
+          </div>
+          
+          <div class="results-area">
+            <h3>💊 Extracted Medications</h3>
+            <div class="loading" id="loading">
+              <p>🔄 Analyzing medications...</p>
+            </div>
+            
+            <div id="results">
+              <p style="color: #666; text-align: center; padding: 20px;">
+                Enter medical text and click "Extract Medications" to see results
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Features Section -->
+    <section class="section">
+      <div class="container">
+        <h2 class="section-title">Medication Intelligence Features</h2>
+        <p class="section-subtitle">Advanced pharmaceutical text processing capabilities</p>
+        
+        <div class="features-grid">
+          <div class="feature-card">
+            <h3>🎯 Drug Recognition</h3>
+            <ul>
+              <li>Generic and brand name identification</li>
+              <li>Common abbreviation understanding</li>
+              <li>Misspelling tolerance</li>
+              <li>Medical terminology parsing</li>
+              <li>Drug class categorization</li>
+            </ul>
+          </div>
+          
+          <div class="feature-card">
+            <h3>📏 Dosage Extraction</h3>
+            <ul>
+              <li>Strength identification (mg, g, units)</li>
+              <li>Quantity per dose parsing</li>
+              <li>Concentration calculations</li>
+              <li>Variable dosing schedules</li>
+              <li>PRN (as needed) recognition</li>
+            </ul>
+          </div>
+          
+          <div class="feature-card">
+            <h3>⏰ Frequency Analysis</h3>
+            <ul>
+              <li>Daily schedule parsing (QD, BID, TID)</li>
+              <li>Time-based administration</li>
+              <li>Meal-related timing</li>
+              <li>Duration of treatment</li>
+              <li>Tapering schedules</li>
+            </ul>
+          </div>
+          
+          <div class="feature-card">
+            <h3>📋 Prescription Details</h3>
+            <ul>
+              <li>Route of administration</li>
+              <li>Special instructions</li>
+              <li>Refill information</li>
+              <li>Prescriber details</li>
+              <li>Pharmacy instructions</li>
+            </ul>
+          </div>
+          
+          <div class="feature-card">
+            <h3>🔄 Status Tracking</h3>
+            <ul>
+              <li>Active vs discontinued</li>
+              <li>Start and stop dates</li>
+              <li>Dose changes over time</li>
+              <li>Medication switches</li>
+              <li>Compliance indicators</li>
+            </ul>
+          </div>
+          
+          <div class="feature-card">
+            <h3>⚠️ Safety Features</h3>
+            <ul>
+              <li>Drug interaction alerts</li>
+              <li>Allergy cross-referencing</li>
+              <li>Dosing limit warnings</li>
+              <li>Contraindication checks</li>
+              <li>Duplicate therapy detection</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    async function extractMedications() {
+      const text = document.getElementById('medicalText').value;
+      if (!text.trim()) {
+        alert('Please enter some medical text to analyze');
+        return;
+      }
+      
+      const loading = document.getElementById('loading');
+      const results = document.getElementById('results');
+      const button = document.querySelector('.btn');
+      
+      // Show loading
+      loading.classList.add('show');
+      results.innerHTML = '';
+      button.disabled = true;
+      button.textContent = '🔄 Extracting...';
+      
+      try {
+        // Call the process API to extract medications
+        const formData = new FormData();
+        formData.append('text', text);
+        formData.append('redact_phi', 'false');
+        
+        const response = await fetch('/process', {
+          method: 'POST',
+          body: formData
+        });
+        
+        if (!response.ok) {
+          throw new Error('Medication extraction failed');
+        }
+        
+        const data = await response.json();
+        displayMedications(data.medications || []);
+        
+      } catch (error) {
+        console.error('Error:', error);
+        results.innerHTML = '<p style="color: #e74c3c; text-align: center;">Error extracting medications. Please try again.</p>';
+      } finally {
+        loading.classList.remove('show');
+        button.disabled = false;
+        button.textContent = '🔍 Extract Medications';
+      }
+    }
+    
+    function displayMedications(medications) {
+      const results = document.getElementById('results');
+      
+      if (medications.length === 0) {
+        results.innerHTML = '<p style="color: #666; text-align: center;">No medications found in the provided text.</p>';
+        return;
+      }
+      
+      let html = '';
+      medications.forEach((med, index) => {
+        html += `
+          <div class="med-card">
+            <div class="med-name">${med.name || 'Unknown Medication'}</div>
+            <div class="med-details">
+              ${med.dosage ? `<div><strong>Dosage:</strong> ${med.dosage}</div>` : ''}
+              ${med.frequency ? `<div><strong>Frequency:</strong> ${med.frequency}</div>` : ''}
+              ${med.instructions ? `<div><strong>Instructions:</strong> ${med.instructions}</div>` : ''}
+              ${med.duration ? `<div><strong>Duration:</strong> ${med.duration}</div>` : ''}
+            </div>
+          </div>
+        `;
+      });
+      
+      results.innerHTML = html;
+    }
+    
+    // Load sample text on page load
+    window.addEventListener('load', function() {
+      const sampleText = `Patient is prescribed Lisinopril 10mg once daily for hypertension.
+Continue Metformin 500mg twice daily with meals.
+Start Atorvastatin 20mg at bedtime for cholesterol.
+Take Ibuprofen 400mg as needed for pain, max 3 times daily.
+Discontinue previous Aspirin 81mg daily.`;
+      
+      document.getElementById('medicalText').value = sampleText;
+    });
+  </script>
+</body>
+</html>

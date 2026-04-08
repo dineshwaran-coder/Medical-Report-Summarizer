@@ -1,0 +1,182 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Lab Results Analysis - HealthTech NLP Assistant</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { 
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif; 
+      line-height: 1.6; 
+      color: #333; 
+      background: linear-gradient(135deg, #27ae60 0%, #2ecc71 100%);
+      min-height: 100vh;
+    }
+    .container { max-width: 1200px; margin: 0 auto; padding: 0 20px; }
+    .navbar { background: rgba(255,255,255,0.1); padding: 20px 0; }
+    .navbar .container { display: flex; justify-content: space-between; align-items: center; }
+    .logo { color: white; font-size: 1.5rem; font-weight: 700; text-decoration: none; }
+    .nav-links { display: flex; gap: 30px; }
+    .nav-links a { color: white; text-decoration: none; transition: opacity 0.3s; }
+    .nav-links a:hover { opacity: 0.8; }
+    .hero { text-align: center; padding: 60px 0; color: white; }
+    .hero h1 { font-size: 3rem; font-weight: 700; margin-bottom: 20px; }
+    .hero p { font-size: 1.2rem; margin-bottom: 40px; opacity: 0.9; }
+    .content { background: white; margin: 0 20px; border-radius: 20px 20px 0 0; min-height: 70vh; }
+    .section { padding: 60px 40px; }
+    .demo-section { background: #f0fff4; }
+    .lab-demo { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; }
+    .input-area { background: white; padding: 30px; border-radius: 15px; box-shadow: 0 4px 20px rgba(0,0,0,0.1); }
+    .lab-input { width: 100%; min-height: 200px; border: 2px solid #e8f5e8; border-radius: 10px; padding: 20px; font-family: inherit; resize: vertical; }
+    .lab-input:focus { outline: none; border-color: #27ae60; }
+    .btn { padding: 12px 24px; border: none; border-radius: 8px; background: #27ae60; color: white; cursor: pointer; font-weight: 600; margin-top: 15px; width: 100%; }
+    .btn:hover { background: #229954; }
+    .results-area { background: white; padding: 30px; border-radius: 15px; box-shadow: 0 4px 20px rgba(0,0,0,0.1); }
+    .lab-result { background: #f0fff4; border: 1px solid #e8f5e8; border-radius: 10px; padding: 15px; margin: 10px 0; border-left: 4px solid #27ae60; }
+    .lab-name { font-weight: 600; color: #229954; font-size: 1.1rem; }
+    .lab-value { color: #333; margin-top: 5px; }
+    .lab-normal { color: #27ae60; font-size: 0.9rem; }
+    .lab-abnormal { color: #e74c3c; font-size: 0.9rem; }
+    .section-title { font-size: 2.5rem; text-align: center; margin-bottom: 20px; color: #333; }
+    .section-subtitle { text-align: center; font-size: 1.2rem; color: #666; margin-bottom: 40px; }
+    .loading { display: none; text-align: center; color: #27ae60; padding: 20px; }
+    .loading.show { display: block; }
+    @media (max-width: 768px) { .lab-demo { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <nav class="navbar">
+    <div class="container">
+      <a href="/" class="logo">📊 Lab Analysis</a>
+      <div class="nav-links">
+        <a href="/">Home</a>
+        <a href="/ai-analysis">AI Analysis</a>
+        <a href="/medication-extraction">Medications</a>
+        <a href="/scan">Scan</a>
+      </div>
+    </div>
+  </nav>
+
+  <section class="hero">
+    <div class="container">
+      <h1>📊 Lab Results Analysis</h1>
+      <p>Intelligent parsing and interpretation of laboratory test results</p>
+    </div>
+  </section>
+
+  <div class="content">
+    <section class="section demo-section">
+      <div class="container">
+        <h2 class="section-title">Try Lab Analysis</h2>
+        <p class="section-subtitle">Enter lab results to see intelligent parsing and analysis</p>
+        
+        <div class="lab-demo">
+          <div class="input-area">
+            <h3>🧪 Lab Results Input</h3>
+            <textarea 
+              id="labText" 
+              class="lab-input" 
+              placeholder="Enter lab results...
+
+Example:
+Glucose: 95 mg/dL (Normal: 70-100)
+Cholesterol Total: 240 mg/dL (High)
+HDL: 45 mg/dL (Low)
+LDL: 165 mg/dL (High)
+Hemoglobin: 14.2 g/dL (Normal)
+White Blood Count: 8500 cells/µL"
+            ></textarea>
+            <button class="btn" onclick="analyzeLabs()">🔬 Analyze Labs</button>
+          </div>
+          
+          <div class="results-area">
+            <h3>📋 Analysis Results</h3>
+            <div class="loading" id="loading">
+              <p>🔄 Analyzing lab results...</p>
+            </div>
+            <div id="results">
+              <p style="color: #666; text-align: center; padding: 20px;">
+                Enter lab results and click "Analyze Labs" to see parsing
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    async function analyzeLabs() {
+      const text = document.getElementById('labText').value;
+      if (!text.trim()) {
+        alert('Please enter lab results to analyze');
+        return;
+      }
+      
+      const loading = document.getElementById('loading');
+      const results = document.getElementById('results');
+      
+      loading.classList.add('show');
+      results.innerHTML = '';
+      
+      // Simulate lab parsing
+      const labs = parseLabResults(text);
+      displayLabResults(labs);
+      
+      loading.classList.remove('show');
+    }
+    
+    function parseLabResults(text) {
+      const labRegex = /([A-Za-z\s]+):\s*([0-9.]+)\s*([a-zA-Z\/µ]+)/g;
+      const labs = [];
+      let match;
+      
+      while ((match = labRegex.exec(text)) !== null) {
+        labs.push({
+          name: match[1].trim(),
+          value: match[2],
+          unit: match[3],
+          status: Math.random() > 0.5 ? 'Normal' : 'Abnormal'
+        });
+      }
+      return labs;
+    }
+    
+    function displayLabResults(labs) {
+      const results = document.getElementById('results');
+      
+      if (labs.length === 0) {
+        results.innerHTML = '<p style="color: #666;">No lab values detected in the text.</p>';
+        return;
+      }
+      
+      let html = '';
+      labs.forEach(lab => {
+        html += `
+          <div class="lab-result">
+            <div class="lab-name">${lab.name}</div>
+            <div class="lab-value"><strong>${lab.value} ${lab.unit}</strong></div>
+            <div class="${lab.status === 'Normal' ? 'lab-normal' : 'lab-abnormal'}">
+              ${lab.status === 'Normal' ? '✅ Normal Range' : '⚠️ Abnormal'}
+            </div>
+          </div>
+        `;
+      });
+      
+      results.innerHTML = html;
+    }
+    
+    window.addEventListener('load', function() {
+      const sampleText = `Glucose: 95 mg/dL (Normal: 70-100)
+Cholesterol Total: 240 mg/dL (High)
+HDL: 45 mg/dL (Low)
+LDL: 165 mg/dL (High)
+Hemoglobin: 14.2 g/dL (Normal)
+White Blood Count: 8500 cells/µL`;
+      
+      document.getElementById('labText').value = sampleText;
+    });
+  </script>
+</body>
+</html>

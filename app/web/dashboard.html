@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dashboard - Hackwave</title>
+  <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+</head>
+<body class="bg-gray-100 min-h-screen">
+  <nav class="bg-white shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex justify-between h-16">
+        <div class="flex items-center">
+          <h1 class="text-xl font-bold">Hackwave</h1>
+        </div>
+        <div class="flex items-center gap-4">
+          <a href="/" class="text-gray-700 hover:text-gray-900">Home</a>
+          <button id="logoutBtn" class="text-gray-700 hover:text-gray-900">Logout</button>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <main class="py-10">
+    <div class="max-w-3xl mx-auto sm:px-6 lg:px-8">
+      <div class="bg-white overflow-hidden shadow rounded-lg">
+        <div class="px-4 py-5 sm:p-6">
+          <h2 class="text-2xl font-bold mb-4">Welcome</h2>
+          <p class="text-gray-600">You are logged in. Below is your profile information:</p>
+          <div id="userInfo" class="mt-4 p-4 bg-gray-50 rounded-md"></div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    const token = localStorage.getItem('access_token');
+    if (!token) {
+      window.location.href = '/login';
+    }
+
+    async function fetchMe() {
+      try {
+        const resp = await fetch('/users/me/', {
+          headers: { 'Authorization': `Bearer ${token}` }
+        });
+        if (!resp.ok) throw new Error('Session expired. Please login again.');
+        const user = await resp.json();
+        document.getElementById('userInfo').innerHTML = `
+          <p><strong>Username:</strong> ${user.username}</p>
+          <p><strong>Email:</strong> ${user.email}</p>
+          <p><strong>Full Name:</strong> ${user.full_name}</p>
+        `;
+      } catch (e) {
+        localStorage.removeItem('access_token');
+        window.location.href = '/login';
+      }
+    }
+
+    document.getElementById('logoutBtn').addEventListener('click', () => {
+      localStorage.removeItem('access_token');
+      window.location.href = '/login';
+    });
+
+    fetchMe();
+  </script>
+</body>
+</html>
